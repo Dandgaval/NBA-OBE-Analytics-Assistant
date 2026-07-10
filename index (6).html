@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>OBE Rank Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f5f0ec;
+  --white:#fffefb;
+  --border:#e0d8d0;
+  --bsoft:#ece5dc;
+  --text:#1a1208;
+  --sub:#5a4a3a;
+  --muted:#a08060;
+  --blue:#3E2C23;
+  --bdeep:#2a1c15;
+  --bmid:#5a3e30;
+  --bpale:#f7f0e8;
+  --bsft:#f2e9de;
+  --bborder:#c8a88a;
+  --green:#16a34a;
+  --gsoft:#f0fdf4;
+  --gborder:#bbf7d0;
+  --amber:#b45309;
+  --asoft:#fffbeb;
+  --aborder:#fde68a;
+  --red:#dc2626;
+  --rsoft:#fef2f2;
+  --rborder:#fecaca;
+  --purp:#5a3e30;
+  --psoft:#f7f0e8;
+  --pborder:#c8a88a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* SIDEBAR */
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:248px;background:var(--blue);border-right:none;display:flex;flex-direction:column;z-index:200;transition:transform .2s;}
+.sb-header{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,0.12);}
+.sb-logo{display:flex;align-items:center;gap:11px;}
+.sb-mark{width:34px;height:34px;background:rgba(255,255,255,0.15);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border-radius:8px;flex-shrink:0;border:1px solid rgba(255,255,255,0.2);overflow:hidden;}
+.sb-mark img{width:100%;height:100%;object-fit:cover;border-radius:8px;}
+.sb-title{font-family:'Playfair Display',serif;font-size:15px;color:#fff;line-height:1.2;font-weight:600;}
+.sb-sub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:1px;}
+.sb-section{padding:12px 14px 5px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1.2px;}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:1px 8px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,0.7);transition:all .15s;border:none;background:transparent;font-family:'DM Sans',sans-serif;width:calc(100% - 16px);text-align:left;}
+.sb-item:hover{background:rgba(255,255,255,0.1);color:#fff;}
+.sb-item.active{background:rgba(255,255,255,0.18);color:#fff;font-weight:600;}
+.sb-item .ic{font-size:14px;width:20px;text-align:center;flex-shrink:0;}
+.sb-bottom{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,0.12);}
+.sb-course-badge{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:9px 11px;font-size:12px;}
+.sb-course-label{font-size:10px;font-weight:700;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px;}
+.sb-course-name{font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-course-sub{font-size:11px;color:rgba(255,255,255,0.5);}
+
+/* MAIN */
+#app{margin-left:248px;min-height:100vh;}
+header{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(62,44,35,0.06);}
+.hdr-left{display:flex;align-items:center;gap:12px;}
+.hdr-breadcrumb{font-size:13px;color:var(--muted);font-weight:500;}
+.hdr-breadcrumb span{color:var(--blue);font-weight:600;}
+main{max-width:1240px;margin:0 auto;padding:26px;}
+
+/* OVERLAY SCREENS */
+.overlay{position:fixed;inset:0;background:rgba(26,18,8,.5);z-index:500;display:none;align-items:center;justify-content:center;}
+.overlay.show{display:flex;}
+.modal{background:var(--white);border-radius:14px;padding:28px;width:90%;max-width:560px;box-shadow:0 24px 64px rgba(62,44,35,.2);}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);margin-bottom:18px;font-weight:600;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s;line-height:1;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--bdeep);}
+.btn-ghost{background:transparent;color:var(--sub);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--bpale);border-color:var(--bborder);color:var(--blue);}
+.btn-danger{background:var(--rsoft);color:var(--red);border:1px solid var(--rborder);}
+.btn-danger:hover{background:#fee2e2;}
+.btn-green{background:var(--gsoft);color:var(--green);border:1px solid var(--gborder);}
+.btn-green:hover{background:#dcfce7;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-xs{padding:3px 8px;font-size:11px;}
+
+/* CARDS / LAYOUT */
+.card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.card-lbl{font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.card-lbl::before{content:'';width:3px;height:12px;background:var(--blue);border-radius:2px;}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.col3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.col4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+
+/* TABLE */
+.tbl-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;overflow-x:auto;background:var(--white);}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--bpale);}
+th{text-align:left;padding:10px 13px;font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--bborder);white-space:nowrap;}
+td{padding:10px 13px;border-bottom:1px solid var(--bsoft);vertical-align:middle;font-size:13px;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:var(--bpale);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;line-height:1.5;}
+.b-gray{background:var(--bg);color:var(--sub);border:1px solid var(--border);}
+.b-blue{background:var(--bsft);color:var(--blue);border:1px solid var(--bborder);}
+.b-green{background:var(--gsoft);color:var(--green);border:1px solid var(--gborder);}
+.b-amber{background:var(--asoft);color:var(--amber);border:1px solid var(--aborder);}
+.b-red{background:var(--rsoft);color:var(--red);border:1px solid var(--rborder);}
+.b-purp{background:var(--psoft);color:var(--purp);border:1px solid var(--pborder);}
+.lv1{background:var(--rsoft);color:var(--red);border:1px solid var(--rborder);padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px;}
+.lv2{background:var(--asoft);color:var(--amber);border:1px solid var(--aborder);padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px;}
+.lv3{background:var(--gsoft);color:var(--green);border:1px solid var(--gborder);padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px;}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+.form-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:12px;font-weight:600;color:var(--blue);}
+input,select,textarea{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s,box-shadow .15s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(62,44,35,.08);}
+input::placeholder,textarea::placeholder{color:var(--muted);}
+
+/* PAGE HEADER */
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:12px;}
+.page-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--bdeep);font-weight:600;}
+.page-sub{font-size:12px;color:var(--bmid);margin-top:3px;opacity:.8;}
+.info-box{background:var(--bpale);border:1px solid var(--bborder);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--bdeep);margin-bottom:14px;}
+
+/* SECTION VISIBILITY */
+.section{display:none;}.section.active{display:block;}
+
+/* PROGRESS */
+.prog-bar{height:4px;background:var(--bborder);border-radius:999px;overflow:hidden;margin-top:4px;}
+.prog-fill{height:100%;border-radius:999px;transition:width .5s;}
+
+/* STAT CARDS */
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px 18px;border-top:3px solid var(--blue);}
+.stat-lbl{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.9px;margin-bottom:6px;}
+.stat-num{font-family:'Playfair Display',serif;font-size:28px;color:var(--bdeep);line-height:1;margin-bottom:3px;font-weight:600;}
+.stat-meta{font-size:11px;color:var(--muted);}
+
+/* PILL */
+.pill{padding:5px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--muted);transition:all .15s;font-family:'DM Sans',sans-serif;}
+.pill.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.pill:hover:not(.active){color:var(--blue);border-color:var(--bborder);background:var(--bpale);}
+
+/* TOAST */
+#toast{position:fixed;bottom:22px;right:22px;background:var(--bdeep);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transform:translateY(5px);transition:all .22s;pointer-events:none;box-shadow:0 4px 18px rgba(62,44,35,.3);}
+#toast.show{opacity:1;transform:translateY(0);}
+
+/* COURSE CARDS */
+.course-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;position:relative;}
+.course-card:hover{border-color:var(--bborder);box-shadow:0 4px 16px rgba(62,44,35,.1);}
+.course-card.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(62,44,35,.12);}
+.course-card-code{font-family:'Playfair Display',serif;font-size:18px;color:var(--bdeep);margin-bottom:3px;font-weight:600;}
+.course-card-name{font-size:13px;color:var(--sub);margin-bottom:8px;}
+.course-card-meta{font-size:11px;color:var(--muted);}
+
+/* FACULTY CARD */
+.fac-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;align-items:flex-start;gap:12px;}
+.fac-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--bdeep));color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.fac-name{font-weight:600;color:var(--text);font-size:13px;}
+.fac-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* SAR SPECIFIC */
+.sar-section{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;}
+.sar-title{font-family:'Playfair Display',serif;font-size:16px;color:var(--bdeep);font-weight:600;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--bsoft);}
+.heat-na{background:#f5f5f5;color:#ccc;}
+.heat-0{background:#fff0f0;color:#dc2626;}
+.heat-1{background:#fff7ed;color:#b45309;}
+.heat-2{background:#f0fdf4;color:#16a34a;}
+.heat-3{background:#dcfce7;color:#15803d;font-weight:700;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bborder);border-radius:2px;}
+@media(max-width:860px){#sidebar{transform:translateX(-248px);}#app{margin-left:0;}main{padding:14px;}.col2,.col3,.col4{grid-template-columns:1fr;}}
+@media print{
+  #sidebar,header,.no-print{display:none;}
+  #app{margin-left:0;}
+  main{padding:0;}
+  /* Only the section the user is currently viewing should print — NOT the whole app */
+  .section{display:none!important;}
+  .section.active{display:block!important;}
+  /* Each SAR section heading starts on its own printed page */
+  .sar-section{page-break-before:always;page-break-inside:avoid;border:none;padding:0;margin-bottom:0;}
+  .sar-section:first-of-type{page-break-before:auto;}
+  /* Each discipline block in the global summary starts on its own page */
+  .disc-block{page-break-before:always;}
+  .disc-block:first-of-type{page-break-before:auto;}
+  table,.tbl-wrap,.card{page-break-inside:avoid;}
+  thead{display:table-header-group;}
+  tr{page-break-inside:avoid;}
+  input,select,textarea{border:none!important;background:transparent!important;padding:1px 2px!important;box-shadow:none!important;}
+}
+@page{margin:14mm;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <div class="sb-mark" id="sb-logo-mark">
+        <span style="font-size:11px;font-weight:800;letter-spacing:-0.5px;color:#fff;">OBE</span>
+      </div>
+      <div>
+        <div class="sb-title">OBE Rank Analytics</div>
+        <div class="sb-sub">OBE Framework</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section">Navigation</div>
+  <button class="sb-item active" onclick="go('home',this)"><span class="ic">🏠</span>Home</button>
+  <button class="sb-item" onclick="go('disciplines',this)"><span class="ic">🏛</span>Disciplines</button>
+  <button class="sb-item" onclick="go('faculty',this)"><span class="ic">👤</span>Faculty</button>
+  <button class="sb-item" onclick="go('courses',this)"><span class="ic">📚</span>Courses</button>
+  <button class="sb-item" onclick="go('summary_all',this)"><span class="ic">📊</span>Summary</button>
+
+  <div class="sb-section">Active Course</div>
+  <button class="sb-item" id="sb-setup" onclick="go('setup',this)"><span class="ic">⚙</span>Setup</button>
+  <button class="sb-item" id="sb-students" onclick="go('students',this)"><span class="ic">👥</span>Students</button>
+  <button class="sb-item" id="sb-copo" onclick="go('copo',this)"><span class="ic">🗺</span>CO-PO Mapping</button>
+  <button class="sb-item" id="sb-ia" onclick="go('ia',this)"><span class="ic">📝</span>Internal Assessment</button>
+  <button class="sb-item" id="sb-ea" onclick="go('ea',this)"><span class="ic">🎓</span>External Assessment</button>
+  <button class="sb-item" id="sb-indirect" onclick="go('indirect',this)"><span class="ic">📋</span>Indirect Attainment</button>
+  <button class="sb-item" id="sb-coatt" onclick="go('coatt',this)"><span class="ic">📈</span>CO Attainment</button>
+  <button class="sb-item" id="sb-poatt" onclick="go('poatt',this)"><span class="ic">📉</span>PO Attainment</button>
+  <button class="sb-item" id="sb-csum" onclick="go('course_summary',this)"><span class="ic">📋</span>SAR Report</button>
+
+  <div class="sb-bottom">
+    <div id="sb-course-info" style="display:none;" class="sb-course-badge">
+      <div class="sb-course-label">Active Course</div>
+      <div class="sb-course-name" id="sb-cname">—</div>
+      <div class="sb-course-sub" id="sb-cmeta">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header>
+    <div class="hdr-left">
+      <div class="hdr-breadcrumb" id="breadcrumb">OBE Rank Analytics</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span id="db-status" class="badge b-gray" style="margin-right:2px;">DB: checking…</span>
+      <button class="btn btn-ghost btn-sm" onclick="importJSON()">↑ Import</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportJSON()">↓ Export</button>
+      <button class="btn btn-primary btn-sm" onclick="saveAll()">💾 Save All</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HOME -->
+    <section id="home" class="section active">
+      <div class="page-hd">
+        <div>
+          <div class="page-title">Welcome to OBE Rank Analytics</div>
+          <div class="page-sub">MGM's Institute of Management & Research · Department of Management &amp; Research · NBA OBE Framework</div>
+        </div>
+      </div>
+      <div class="col4">
+        <div class="stat-card"><div class="stat-lbl">Disciplines</div><div class="stat-num" id="h-discs">0</div><div class="stat-meta">Registered</div></div>
+        <div class="stat-card"><div class="stat-lbl">Faculty</div><div class="stat-num" id="h-fac">0</div><div class="stat-meta">Members</div></div>
+        <div class="stat-card"><div class="stat-lbl">Courses</div><div class="stat-num" id="h-courses">0</div><div class="stat-meta">Total</div></div>
+        <div class="stat-card"><div class="stat-lbl">COs Defined</div><div class="stat-num" id="h-cos">0</div><div class="stat-meta">Across all courses</div></div>
+      </div>
+      <div class="col2">
+        <div class="card">
+          <div class="card-lbl">Quick Start</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-primary" onclick="go('disciplines',getSBItem('disciplines'))">1. Add Discipline</button>
+            <button class="btn btn-ghost" onclick="go('faculty',getSBItem('faculty'))">2. Add Faculty Member</button>
+            <button class="btn btn-ghost" onclick="go('courses',getSBItem('courses'))">3. Create Course</button>
+            <button class="btn btn-ghost" onclick="showImport()">4. Import Existing Data</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-lbl">Recent Courses</div>
+          <div id="recent-courses"><div style="color:var(--muted);font-size:13px;">No courses yet.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISCIPLINES -->
+    <section id="disciplines" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Disciplines</div><div class="page-sub">Manage academic disciplines / departments</div></div>
+        <button class="btn btn-primary" onclick="openDiscModal()">+ Add Discipline</button>
+      </div>
+      <div id="disc-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>
+    </section>
+
+    <!-- FACULTY -->
+    <section id="faculty" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Faculty Members</div><div class="page-sub">Add faculty who can be assigned to courses</div></div>
+        <button class="btn btn-primary" onclick="openFacModal()">+ Add Faculty</button>
+      </div>
+      <div id="fac-filter" style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;"></div>
+      <div id="fac-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>
+    </section>
+
+    <!-- COURSES -->
+    <section id="courses" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Courses</div><div class="page-sub">All courses across disciplines and academic years</div></div>
+        <button class="btn btn-primary" onclick="openCourseModal()">+ Add Course</button>
+      </div>
+      <div id="course-filter" style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;"></div>
+      <div id="course-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>
+    </section>
+
+    <!-- GLOBAL SUMMARY -->
+    <section id="summary_all" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Summary — All Courses</div><div class="page-sub">CO &amp; PO attainment across all disciplines and courses</div></div>
+        <button class="btn btn-primary no-print" onclick="window.print()">🖨 Print</button>
+      </div>
+      <div id="global-summary-content"></div>
+    </section>
+
+    <!-- COURSE SETUP -->
+    <section id="setup" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Course Setup</div><div class="page-sub" id="setup-sub">Configure course details, weightages and CO targets</div></div>
+        <button class="btn btn-primary" onclick="saveCourseSetup()">Save Setup</button>
+      </div>
+      <div class="col2">
+        <div class="card">
+          <div class="card-lbl">Course Information</div>
+          <div class="form-grid">
+            <div class="fg"><div class="fl">Subject Code</div><input id="cs-code"/></div>
+            <div class="fg"><div class="fl">Subject Name</div><input id="cs-name"/></div>
+            <div class="fg"><div class="fl">Abbreviation</div><input id="cs-abbr"/></div>
+            <div class="fg"><div class="fl">CO Code Prefix</div><input id="cs-coprefix"/></div>
+            <div class="fg"><div class="fl">Semester</div><select id="cs-sem"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+            <div class="fg"><div class="fl">Academic Year</div><input id="cs-year" placeholder="2023-24"/></div>
+            <div class="fg"><div class="fl">Discipline</div><select id="cs-disc"></select></div>
+            <div class="fg"><div class="fl">Faculty</div><select id="cs-fac"></select></div>
+            <div class="fg"><div class="fl">Course/Sem Label</div><input id="cs-label" placeholder="ECE/SEMESTER 3"/></div>
+          </div>
+        </div>
+        <div class="card" style="background:#fff;border:1px solid #e5e7eb;">
+          <div class="card-lbl" style="color:#111;border-bottom:1px solid #f0f0f0;padding-bottom:8px;margin-bottom:14px;">Weightages &amp; Targets</div>
+          <div class="form-grid-2" style="margin-bottom:18px;">
+            <div class="fg"><div class="fl" style="color:#555;">IA Weightage (%)</div><input id="cs-iawt" type="number" value="20" style="background:#fff;border:1px solid #d1d5db;color:#111;"/></div>
+            <div class="fg"><div class="fl" style="color:#555;">EA Weightage (%)</div><input id="cs-eawt" type="number" value="80" style="background:#fff;border:1px solid #d1d5db;color:#111;"/></div>
+            <div class="fg"><div class="fl" style="color:#555;">EA Max Marks</div><input id="cs-eamax" type="number" value="80" style="background:#fff;border:1px solid #d1d5db;color:#111;"/></div>
+            <div class="fg"><div class="fl" style="color:#555;">EA Scale (out of)</div><input id="cs-easc" type="number" value="60" style="background:#fff;border:1px solid #d1d5db;color:#111;"/></div>
+          </div>
+
+          <!-- TARGET ATTAINMENT LEVEL -->
+          <div style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#888;text-transform:uppercase;margin-bottom:10px;">Target Attainment Level (Set by Faculty)</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button id="tlvl-btn-1" onclick="setTargetLevel(1)" style="padding:6px 18px;border-radius:6px;border:1.5px solid #d1d5db;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">Level 1</button>
+            <button id="tlvl-btn-2" onclick="setTargetLevel(2)" style="padding:6px 18px;border-radius:6px;border:1.5px solid #d1d5db;background:#fff;color:#374151;font-size:13px;font-weight:600;cursor:pointer;">Level 2</button>
+            <button id="tlvl-btn-3" onclick="setTargetLevel(3)" style="padding:6px 18px;border-radius:6px;border:1.5px solid #111;background:#111;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Level 3</button>
+            <span style="font-size:12px;color:#888;">or type:</span>
+            <input id="cs-tlvl" type="number" value="2.1" step="0.1" style="width:70px;background:#fff;border:1px solid #d1d5db;color:#111;padding:6px 10px;border-radius:6px;" oninput="onTargetLevelType(this.value)"/>
+            <input id="cs-tpct" type="hidden" value="70"/>
+          </div>
+          <div id="tlvl-desc" style="font-size:12px;color:#555;margin-bottom:14px;"></div>
+
+          <!-- PASS MARK + ATTAINMENT LEVELS BOX -->
+          <div style="background:#fafafa;border:1px solid #e5e7eb;border-radius:8px;padding:12px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:600;color:#374151;">Pass Mark %</span>
+              <select id="cs-passpct" onchange="onPassPctChange(this.value)" style="padding:4px 10px;border:1px solid #d1d5db;border-radius:5px;font-size:12px;background:#fff;color:#111;">
+                <option value="60">60%</option>
+                <option value="70">70%</option>
+                <option value="80">80%</option>
+              </select>
+              <span style="font-size:11px;color:#888;" id="pp-rule-label">pass threshold fixed at <strong>60%</strong> of marks</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11px;">
+              <span style="background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;padding:3px 8px;border-radius:4px;font-weight:600;">Level 3</span><span style="color:#374151;">≥80% students score ≥<span class="cs-pp-txt">60</span>%</span>
+              <span style="margin:0 4px;color:#d1d5db;">|</span>
+              <span style="background:#fef9c3;color:#92400e;border:1px solid #fde68a;padding:3px 8px;border-radius:4px;font-weight:600;">Level 2</span><span style="color:#374151;">50–79% score ≥<span class="cs-pp-txt">60</span>%</span>
+              <span style="margin:0 4px;color:#d1d5db;">|</span>
+              <span style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:3px 8px;border-radius:4px;font-weight:600;">Level 1</span><span style="color:#374151;">&lt;50% score ≥<span class="cs-pp-txt">60</span>%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Course Outcomes (COs)</div>
+        <div id="co-list" style="margin-bottom:10px;"></div>
+        <button class="btn btn-ghost btn-sm" onclick="addCORow()">+ Add CO</button>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section id="students" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Student List</div><div class="page-sub" id="stud-sub">Enrolled students</div></div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="togglePaste()">Paste from Excel</button>
+          <button class="btn btn-primary btn-sm" onclick="addStudRow()">+ Add Student</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLastStudent()">🗑 Delete Last Record</button>
+        </div>
+      </div>
+      <div id="paste-panel" style="display:none;margin-bottom:14px;">
+        <div class="card">
+          <div class="card-lbl">Paste Student Data</div>
+          <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Paste directly from Excel — copy <strong>PRN/Roll, Name</strong> (or <strong>Sr, PRN/Roll, Name</strong>) columns including the header row, it'll be skipped automatically.</div>
+          <textarea id="paste-in" style="height:100px;font-family:monospace;font-size:12px;" placeholder="1&#9;202201104001&#9;Student Name"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn btn-primary btn-sm" onclick="processPaste()">Import</button>
+            <button class="btn btn-ghost btn-sm" onclick="togglePaste()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Sr.</th><th>Roll No</th><th>Student Name</th><th>Actions</th></tr></thead>
+        <tbody id="stud-tbody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- CO-PO MAPPING -->
+    <section id="copo" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">CO-PO-PSO Mapping</div><div class="page-sub">Click cells to cycle: – → 1 → 2 → 3</div></div>
+      </div>
+      <div class="info-box">Strength: <strong>1</strong>=Low &nbsp;|&nbsp; <strong>2</strong>=Medium &nbsp;|&nbsp; <strong>3</strong>=High &nbsp;|&nbsp; <strong>–</strong>=No mapping</div>
+      <div class="card" style="overflow-x:auto;" id="copo-grid"></div>
+    </section>
+
+    <!-- IA — now with CA1, CA2, CA3, CA4, MSE -->
+    <section id="ia" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Internal Assessment</div><div class="page-sub">CA1 · CA2 · CA3 · CA4 · MSE marks entry</div></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;" id="ia-pills">
+        <button class="pill active" onclick="switchIA('CA1',this)">CA1</button>
+        <button class="pill" onclick="switchIA('CA2',this)">CA2</button>
+        <button class="pill" onclick="switchIA('CA3',this)">CA3</button>
+        <button class="pill" onclick="switchIA('CA4',this)">CA4</button>
+        <button class="pill" onclick="switchIA('MSE',this)">MSE</button>
+      </div>
+
+      <!-- CA1 -->
+      <div id="ia-CA1">
+        <div class="card" style="margin-bottom:12px;"><div class="card-lbl">CA1 Config</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="fg" style="min-width:110px;"><div class="fl">CO Mapped</div><input id="ca1-co" placeholder="CO1"/></div>
+            <div class="fg" style="min-width:90px;"><div class="fl">Max Marks</div><input id="ca1-max" type="number" value="10"/></div>
+            <button class="btn btn-ghost btn-sm" onclick="renderIATable('CA1')">Apply</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA1')">📋 Paste from Excel</button>
+          </div>
+        </div>
+        <div id="ia-paste-panel-CA1" style="display:none;margin-bottom:12px;">
+          <div class="card">
+            <div class="card-lbl">Paste CA1 Marks from Excel</div>
+            <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Paste <strong>Roll/PRN, Name, Marks</strong> (or just <strong>Roll/PRN, Marks</strong>) straight from Excel — header row auto-skipped, missing students added automatically.</div>
+            <textarea id="ia-paste-in-CA1" style="height:100px;font-family:monospace;font-size:12px;" placeholder="202201104001&#9;Student Name&#9;8"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-primary btn-sm" onclick="processIAPaste('CA1')">Import</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA1')">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="ia-CA1-tbl"></div><div id="ia-CA1-stats" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- CA2 -->
+      <div id="ia-CA2" style="display:none;">
+        <div class="card" style="margin-bottom:12px;"><div class="card-lbl">CA2 Config</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="fg" style="min-width:110px;"><div class="fl">CO Mapped</div><input id="ca2-co" placeholder="CO2"/></div>
+            <div class="fg" style="min-width:90px;"><div class="fl">Max Marks</div><input id="ca2-max" type="number" value="10"/></div>
+            <button class="btn btn-ghost btn-sm" onclick="renderIATable('CA2')">Apply</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA2')">📋 Paste from Excel</button>
+          </div>
+        </div>
+        <div id="ia-paste-panel-CA2" style="display:none;margin-bottom:12px;">
+          <div class="card">
+            <div class="card-lbl">Paste CA2 Marks from Excel</div>
+            <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Paste <strong>Roll/PRN, Name, Marks</strong> (or just <strong>Roll/PRN, Marks</strong>) straight from Excel — header row auto-skipped, missing students added automatically.</div>
+            <textarea id="ia-paste-in-CA2" style="height:100px;font-family:monospace;font-size:12px;" placeholder="202201104001&#9;Student Name&#9;8"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-primary btn-sm" onclick="processIAPaste('CA2')">Import</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA2')">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="ia-CA2-tbl"></div><div id="ia-CA2-stats" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- CA3 -->
+      <div id="ia-CA3" style="display:none;">
+        <div class="card" style="margin-bottom:12px;"><div class="card-lbl">CA3 Config</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="fg" style="min-width:110px;"><div class="fl">CO Mapped</div><input id="ca3-co" placeholder="CO3"/></div>
+            <div class="fg" style="min-width:90px;"><div class="fl">Max Marks</div><input id="ca3-max" type="number" value="10"/></div>
+            <button class="btn btn-ghost btn-sm" onclick="renderIATable('CA3')">Apply</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA3')">📋 Paste from Excel</button>
+          </div>
+        </div>
+        <div id="ia-paste-panel-CA3" style="display:none;margin-bottom:12px;">
+          <div class="card">
+            <div class="card-lbl">Paste CA3 Marks from Excel</div>
+            <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Paste <strong>Roll/PRN, Name, Marks</strong> (or just <strong>Roll/PRN, Marks</strong>) straight from Excel — header row auto-skipped, missing students added automatically.</div>
+            <textarea id="ia-paste-in-CA3" style="height:100px;font-family:monospace;font-size:12px;" placeholder="202201104001&#9;Student Name&#9;8"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-primary btn-sm" onclick="processIAPaste('CA3')">Import</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA3')">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="ia-CA3-tbl"></div><div id="ia-CA3-stats" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- CA4 -->
+      <div id="ia-CA4" style="display:none;">
+        <div class="card" style="margin-bottom:12px;"><div class="card-lbl">CA4 Config</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="fg" style="min-width:110px;"><div class="fl">CO Mapped</div><input id="ca4-co" placeholder="CO4"/></div>
+            <div class="fg" style="min-width:90px;"><div class="fl">Max Marks</div><input id="ca4-max" type="number" value="10"/></div>
+            <button class="btn btn-ghost btn-sm" onclick="renderIATable('CA4')">Apply</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA4')">📋 Paste from Excel</button>
+          </div>
+        </div>
+        <div id="ia-paste-panel-CA4" style="display:none;margin-bottom:12px;">
+          <div class="card">
+            <div class="card-lbl">Paste CA4 Marks from Excel</div>
+            <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Paste <strong>Roll/PRN, Name, Marks</strong> (or just <strong>Roll/PRN, Marks</strong>) straight from Excel — header row auto-skipped, missing students added automatically.</div>
+            <textarea id="ia-paste-in-CA4" style="height:100px;font-family:monospace;font-size:12px;" placeholder="202201104001&#9;Student Name&#9;8"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-primary btn-sm" onclick="processIAPaste('CA4')">Import</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleIAPasteOpen('CA4')">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="ia-CA4-tbl"></div><div id="ia-CA4-stats" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- MSE -->
+      <div id="ia-MSE" style="display:none;">
+        <div class="card" style="margin-bottom:12px;"><div class="card-lbl">MSE Config</div>
+          <div id="mse-cols" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="addMSECol()">+ Add CO Column</button>
+            <button class="btn btn-ghost btn-sm" onclick="renderIATable('MSE')">Apply</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleMSEPasteOpen()">📋 Paste from Excel</button>
+          </div>
+        </div>
+        <div id="mse-paste-panel" style="display:none;margin-bottom:12px;">
+          <div class="card">
+            <div class="card-lbl">Paste MSE Marks from Excel</div>
+            <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Paste <strong>Roll/PRN, Name, Mark1, Mark2, …</strong> (one mark column per CO column defined above, in order) — header row auto-skipped.</div>
+            <textarea id="mse-paste-in" style="height:110px;font-family:monospace;font-size:12px;" placeholder="202201104001&#9;Student Name&#9;8&#9;7"></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-primary btn-sm" onclick="processMSEPaste()">Import</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleMSEPasteOpen()">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="ia-MSE-tbl"></div><div id="ia-MSE-stats" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- EA -->
+    <section id="ea" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">External Assessment</div><div class="page-sub">University result — grade / marks per student</div></div>
+        <button class="btn btn-ghost btn-sm" onclick="toggleEAPasteOpen()">📋 Paste from Excel</button>
+      </div>
+      <div id="ea-paste-panel" style="display:none;margin-bottom:14px;">
+        <div class="card">
+          <div class="card-lbl">Paste EA Results from Excel</div>
+          <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Paste <strong>Roll/PRN, Name, Grade-or-Marks</strong> (or just <strong>Roll/PRN, Grade-or-Marks</strong>) straight from Excel — header row auto-skipped. Accepts grades (O, A+, B, …) or numeric marks.</div>
+          <textarea id="ea-paste-in" style="height:110px;font-family:monospace;font-size:12px;" placeholder="202201104001&#9;Student Name&#9;A+"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn btn-primary btn-sm" onclick="processEAPaste()">Import</button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleEAPasteOpen()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="info-box"><strong>Grade → Marks:</strong> O=95 · A++=85 · A+=75 · A=65 · B+=58 · B=53 · C+=48 · C=43 · D=40 · F=0</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Sr.</th><th>Roll No</th><th>Name</th><th>Grade</th><th>Eq. Marks</th><th>Ext Marks (/<span id="easc-lbl">60</span>)</th><th>Level</th></tr></thead>
+        <tbody id="ea-tbody"></tbody></table>
+      </div>
+      <div id="ea-stats" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- INDIRECT ATTAINMENT -->
+    <section id="indirect" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">Indirect Attainment</div><div class="page-sub">Survey-based attainment — typically contributes 20% to final CO attainment</div></div>
+        <button class="btn btn-primary" onclick="saveIndirect()">Save Indirect</button>
+      </div>
+      <div class="info-box" style="margin-bottom:14px;">
+        📋 <strong>What is Indirect Attainment?</strong> Measured through student feedback surveys or course-end questionnaires. Students rate how well each CO was achieved on a scale of 1–3.
+        Final CO attainment = <strong>Direct × 80%</strong> + <strong>Indirect × 20%</strong>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-lbl">Survey Settings</div>
+        <div class="form-grid-2" style="max-width:500px;">
+          <div class="fg"><div class="fl">Survey Name</div><input id="ind-survey-name" placeholder="e.g. Course Exit Survey"/></div>
+          <div class="fg"><div class="fl">Indirect Weight (%)</div><input id="ind-weight" type="number" value="20" min="0" max="100"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">CO Indirect Attainment Levels</div>
+        <div class="info-box">Enter indirect attainment level (1, 2, or 3) for each CO based on survey results.</div>
+        <div id="indirect-co-table"><div style="color:var(--muted);font-size:13px;">Open a course with COs defined to enter indirect attainment.</div></div>
+      </div>
+    </section>
+
+    <!-- CO ATTAINMENT -->
+    <section id="coatt" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">CO Attainment</div><div class="page-sub">Final = Direct×80% + Indirect×20% | Direct = IA×20% + EA×80%</div></div>
+        <button class="btn btn-primary" onclick="calcCO()">Recalculate</button>
+      </div>
+      <div id="co-att-out"></div>
+    </section>
+
+    <!-- PO ATTAINMENT -->
+    <section id="poatt" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">PO Attainment</div><div class="page-sub">Derived from CO attainment × CO-PO mapping strength</div></div>
+        <button class="btn btn-primary" onclick="calcPO()">Recalculate</button>
+      </div>
+      <div id="po-att-out"></div>
+    </section>
+
+    <!-- COURSE SUMMARY / SAR -->
+    <section id="course_summary" class="section">
+      <div class="page-hd">
+        <div><div class="page-title">SAR Report</div><div class="page-sub" id="csum-sub">Self-Assessment Report · CO/PO Attainment · Gap Analysis</div></div>
+        <button class="btn btn-primary no-print" onclick="window.print()">🖨 Print SAR</button>
+      </div>
+      <div id="course-summary-out"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="disc-modal">
+  <div class="modal">
+    <div class="modal-title" id="disc-modal-title">Add Discipline</div>
+    <div class="form-grid-2">
+      <div class="fg"><div class="fl">Discipline Name</div><input id="dm-name" placeholder="Management &amp; Research"/></div>
+      <div class="fg"><div class="fl">Short Code</div><input id="dm-code" placeholder="Management"/></div>
+      <div class="fg"><div class="fl">Institute</div><input id="dm-inst" value="MGM's IOMR"/></div>
+      <div class="fg"><div class="fl">Address</div><input id="dm-addr" value="CIDCO N-6 AURANGABAD"/></div>
+    </div>
+    <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveDisc()">Save</button><button class="btn btn-ghost" onclick="closeModal('disc-modal')">Cancel</button></div>
+    <input type="hidden" id="dm-idx" value="-1"/>
+  </div>
+</div>
+
+<div class="overlay" id="fac-modal">
+  <div class="modal">
+    <div class="modal-title" id="fac-modal-title">Add Faculty Member</div>
+    <div class="form-grid">
+      <div class="fg"><div class="fl">Name (with Title)</div><input id="fm-name" placeholder="Dr. V.A. More"/></div>
+      <div class="fg"><div class="fl">Designation</div><input id="fm-desig" placeholder="Professor"/></div>
+      <div class="fg"><div class="fl">Discipline</div><select id="fm-disc"></select></div>
+      <div class="fg"><div class="fl">Email</div><input id="fm-email" placeholder="faculty@mgm.edu"/></div>
+      <div class="fg"><div class="fl">Phone</div><input id="fm-phone" placeholder="+91…"/></div>
+      <div class="fg"><div class="fl">Employee ID</div><input id="fm-eid" placeholder="FAC001"/></div>
+    </div>
+    <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveFac()">Save</button><button class="btn btn-ghost" onclick="closeModal('fac-modal')">Cancel</button></div>
+    <input type="hidden" id="fm-idx" value="-1"/>
+  </div>
+</div>
+
+<div class="overlay" id="course-modal">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-title" id="cm-title">Add Course</div>
+    <div class="form-grid">
+      <div class="fg"><div class="fl">Subject Code</div><input id="cm-code" placeholder="21UET304"/></div>
+      <div class="fg"><div class="fl">Subject Name</div><input id="cm-name" placeholder="Network Theory"/></div>
+      <div class="fg"><div class="fl">Abbreviation</div><input id="cm-abbr" placeholder="NT"/></div>
+      <div class="fg"><div class="fl">Discipline</div><select id="cm-disc" onchange="updateFacSelect()"></select></div>
+      <div class="fg"><div class="fl">Faculty</div><select id="cm-fac"></select></div>
+      <div class="fg"><div class="fl">Semester</div><select id="cm-sem"><option>1</option><option>2</option><option value="3" selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+      <div class="fg"><div class="fl">Academic Year</div><input id="cm-year" placeholder="2023-24"/></div>
+      <div class="fg"><div class="fl">CO Code Prefix</div><input id="cm-coprefix" placeholder="21UET304D"/></div>
+    </div>
+    <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="saveCourseModal()">Save</button><button class="btn btn-ghost" onclick="closeModal('course-modal')">Cancel</button></div>
+    <input type="hidden" id="cm-idx" value="-1"/>
+  </div>
+</div>
+
+<div class="overlay" id="import-modal">
+  <div class="modal">
+    <div class="modal-title">Import Data</div>
+    <div style="font-size:13px;color:var(--sub);margin-bottom:12px;">Paste exported JSON data below, or select a .json file.</div>
+    <div style="margin-bottom:10px;"><input type="file" id="import-file" accept=".json" onchange="readImportFile(this)" style="font-size:12px;"/></div>
+    <textarea id="import-json" style="height:120px;font-family:monospace;font-size:11px;" placeholder='{"disciplines":[...],...}'></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-primary" onclick="doImport()">Import</button><button class="btn btn-ghost" onclick="closeModal('import-modal')">Cancel</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="hidden" id="active-course-id" value=""/>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ════════════════════════════════════════════════════
+// DATA STORE
+// ════════════════════════════════════════════════════
+const POS=['PO1','PO2','PO3','PO4','PO5','PO6','PSO1','PSO2'];
+const GRADES={O:95,'A++':85,'A+':75,A:65,'B+':58,B:53,'C+':48,C:43,D:40,F:0};
+const IA_TESTS=['CA1','CA2','CA3','CA4'];
+let DB={disciplines:[],faculty:[],courses:{}};
+
+// ── SUPABASE CONFIG ──
+// No login/authentication is used anywhere in this app — it connects straight to
+// the database below using a public "anon" key, so anyone who has this file can
+// read/write the same shared data with zero sign-in step.
+//
+// ⚠️ ONE-TIME SETUP REQUIRED IN YOUR SUPABASE PROJECT (run once in the SQL Editor
+// at https://supabase.com/dashboard → your project → SQL Editor → New Query):
+/*
+  create table if not exists obe_data (
+    id int primary key,
+    data jsonb
+  );
+  alter table obe_data enable row level security;
+  create policy "public read"   on obe_data for select using (true);
+  create policy "public insert" on obe_data for insert with check (true);
+  create policy "public update" on obe_data for update using (true);
+*/
+// Without this, the anon key cannot read/write the table and the app will
+// silently fall back to local-only storage (shown as 🔴 DB Offline in the header).
+const SUPABASE_URL = 'https://xclhovsurhquxneffwdu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjbGhvdnN1cmhxdXhuZWZmd2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwMzk5MDgsImV4cCI6MjA5MzYxNTkwOH0.kqSoVe_cDu0b1MVmuQtM_mrvLs7jVMp10FPVmVNUULM';
+const _sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function setDbStatus(ok){
+  const el=document.getElementById('db-status');if(!el)return;
+  el.textContent= ok? '🟢 Database Connected' : '🔴 DB Offline (local backup)';
+  el.className = 'badge '+(ok?'b-green':'b-red');
+}
+async function load(){
+  try{
+    const {data,error}=await _sb.from('obe_data').select('data').eq('id',1).single();
+    if(error){
+      // Row doesn't exist yet (first run ever) — create it instead of failing.
+      if(error.code==='PGRST116'){
+        const{error:insErr}=await _sb.from('obe_data').insert({id:1,data:DB});
+        if(insErr)throw insErr;
+        setDbStatus(true);
+      } else throw error;
+    } else {
+      if(data&&data.data&&Object.keys(data.data).length>0) DB=data.data;
+      setDbStatus(true);
+    }
+    try{localStorage.setItem('obe_rank_backup',JSON.stringify(DB));}catch(e){}
+    // Ensure new IA tests exist in old data
+    Object.values(DB.courses||{}).forEach(c=>{
+      if(!c.ia)c.ia={};
+      ['CA1','CA2','CA3','CA4'].forEach(t=>{if(!c.ia[t])c.ia[t]={co:'',max:10,marks:{}};});
+      if(!c.ia.MSE)c.ia.MSE={cols:[],marks:{}};
+    });
+  }catch(e){
+    console.log('Load:',e);setDbStatus(false);
+    try{
+      const bak=localStorage.getItem('obe_rank_backup');
+      if(bak){DB=JSON.parse(bak);toast('Database unreachable — loaded from local backup.',true);}
+      else toast('Database unreachable — starting with empty data. Changes will be saved locally until reconnected.',true);
+    }catch(e2){}
+    Object.values(DB.courses||{}).forEach(c=>{
+      if(!c.ia)c.ia={};
+      ['CA1','CA2','CA3','CA4'].forEach(t=>{if(!c.ia[t])c.ia[t]={co:'',max:10,marks:{}};});
+      if(!c.ia.MSE)c.ia.MSE={cols:[],marks:{}};
+    });
+  }
+}
+async function save(){
+  try{localStorage.setItem('obe_rank_backup',JSON.stringify(DB));}catch(e){}
+  try{
+    const{error}=await _sb.from('obe_data').upsert({id:1,data:DB});
+    if(error)throw error;
+    setDbStatus(true);
+  }catch(e){console.log('Save:',e);setDbStatus(false);}
+}
+async function saveAll(){await save();toast('All data saved!');}
+
+// ════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════
+function toast(m,err){const t=document.getElementById('toast');t.textContent=m;t.style.background=err?'#dc2626':'var(--bdeep)';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function getSBItem(id){return document.querySelector(`.sb-item[onclick*="${id}"]`);}
+function isAbsent(v){return v===null||v===undefined||String(v).toLowerCase()==='absent'||String(v).trim()==='';}
+function attLevel(pct){return pct>=80?3:pct>=50?2:1;}
+function lvlBadge(l){if(l===null||l===undefined)return'<span class="badge b-gray">—</span>';if(l>=3)return`<span class="lv3">Level 3</span>`;if(l>=2)return`<span class="lv2">Level 2</span>`;return`<span class="lv1">Level 1</span>`;}
+function activeCourse(){const id=document.getElementById('active-course-id').value;return id?DB.courses[id]:null;}
+function activeCourseId(){return document.getElementById('active-course-id').value;}
+
+// ── Generic Excel-paste helpers ──
+// Splits a pasted row by tab (Excel default), falling back to comma or 2+ spaces.
+function splitPasteRow(line){
+  if(line.includes('\t'))return line.split('\t').map(x=>x.trim());
+  if(line.includes(','))return line.split(',').map(x=>x.trim());
+  return line.split(/\s{2,}/).map(x=>x.trim());
+}
+function parsePasteRows(raw){
+  return raw.split('\n').map(l=>l.replace(/\r$/,'')).filter(l=>l.trim().length).map(splitPasteRow);
+}
+// Detects a header row like "Sr No | Roll No | Name | Marks" so it can be skipped automatically.
+function isPasteHeaderRow(cells){
+  return cells.some(c=>/^(sr\.?\s*no\.?|sr|roll\s*no\.?|rollno|prn\.?|prn\s*no\.?|name|student\s*name|marks|grade|co\d*)$/i.test((c||'').trim()));
+}
+// Finds an existing student by roll/PRN, or creates one on the fly so marks-paste works even before the roster exists.
+function findOrCreateStudent(c,roll,name){
+  if(!c.students)c.students=[];
+  let stu=c.students.find(s=>String(s.roll).trim()===String(roll).trim());
+  if(!stu){stu={sr:c.students.length+1,roll,name:name||roll};c.students.push(stu);return{stu,added:true};}
+  if(name&&!stu.name)stu.name=name;
+  return{stu,added:false};
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function go(id,el){
+  const coursePages=['setup','students','copo','ia','ea','indirect','coatt','poatt','course_summary'];
+  if(coursePages.includes(id)&&!activeCourseId()){toast('Please open a course first from the Courses section',true);return;}
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el)el.classList.add('active');
+  updateBreadcrumb(id);
+  if(id==='home')renderHome();
+  if(id==='disciplines')renderDiscs();
+  if(id==='faculty')renderFaculty();
+  if(id==='courses')renderCourses();
+  if(id==='summary_all')renderGlobalSummary();
+  if(id==='setup')renderSetupForm();
+  if(id==='students')renderStudents();
+  if(id==='copo')renderCOPO();
+  if(id==='ia'){switchIA('CA1',document.querySelector('#ia-pills .pill'));}
+  if(id==='ea')renderEA();
+  if(id==='indirect')renderIndirect();
+  if(id==='coatt')calcCO();
+  if(id==='poatt')calcPO();
+  if(id==='course_summary')renderCourseSummary();
+}
+function updateBreadcrumb(id){
+  const c=activeCourse();
+  const labels={home:'Home',disciplines:'Disciplines',faculty:'Faculty',courses:'Courses',summary_all:'Summary — All',setup:'Course Setup',students:'Students',copo:'CO-PO Mapping',ia:'Internal Assessment',ea:'External Assessment',indirect:'Indirect Attainment',coatt:'CO Attainment',poatt:'PO Attainment',course_summary:'SAR Report'};
+  let bc=labels[id]||id;
+  if(c&&['setup','students','copo','ia','ea','indirect','coatt','poatt','course_summary'].includes(id))bc=`<span style="color:var(--muted);">${c.meta?.code||'Course'}</span> → <span>${labels[id]}</span>`;
+  document.getElementById('breadcrumb').innerHTML=bc;
+}
+function enableCourseNav(){
+  ['sb-setup','sb-students','sb-copo','sb-ia','sb-ea','sb-indirect','sb-coatt','sb-poatt','sb-csum'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+  const c=activeCourse();
+  if(c){
+    document.getElementById('sb-course-info').style.display='block';
+    document.getElementById('sb-cname').textContent=(c.meta?.code||'')+(c.meta?.name?' — '+c.meta.name:'');
+    document.getElementById('sb-cmeta').textContent=(c.meta?.disc||'')+(c.meta?.year?' · '+c.meta.year:'');
+  }
+}
+function openCourse(id){
+  document.getElementById('active-course-id').value=id;
+  enableCourseNav();
+  go('setup',document.getElementById('sb-setup'));
+}
+
+// ════════════════════════════════════════════════════
+// HOME
+// ════════════════════════════════════════════════════
+function renderHome(){
+  if(!DB.disciplines)DB.disciplines=[];
+  if(!DB.faculty)DB.faculty=[];
+  if(!DB.courses)DB.courses={};
+  document.getElementById('h-discs').textContent=DB.disciplines.length;
+  document.getElementById('h-fac').textContent=DB.faculty.length;
+  const cIds=Object.keys(DB.courses);
+  document.getElementById('h-courses').textContent=cIds.length;
+  let totalCos=0;cIds.forEach(id=>{totalCos+=(DB.courses[id].setup?.cos||[]).length;});
+  document.getElementById('h-cos').textContent=totalCos;
+  const rc=document.getElementById('recent-courses');
+  if(!cIds.length){rc.innerHTML='<div style="color:var(--muted);font-size:13px;">No courses yet.</div>';return;}
+  rc.innerHTML=cIds.slice(-5).reverse().map(id=>{
+    const c=DB.courses[id];
+    return`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bsoft);">
+      <div><div style="font-weight:600;font-size:13px;">${c.meta?.code||'?'} — ${c.meta?.name||''}</div>
+      <div style="font-size:11px;color:var(--muted);">${c.meta?.disc||''} · ${c.meta?.year||''}</div></div>
+      <button class="btn btn-ghost btn-xs" onclick="openCourse('${id}')">Open →</button>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+// DISCIPLINES
+// ════════════════════════════════════════════════════
+function openDiscModal(idx){
+  document.getElementById('disc-modal-title').textContent=idx>=0?'Edit Discipline':'Add Discipline';
+  document.getElementById('dm-idx').value=idx>=0?idx:-1;
+  if(idx>=0){const d=DB.disciplines[idx];document.getElementById('dm-name').value=d.name||'';document.getElementById('dm-code').value=d.code||'';document.getElementById('dm-inst').value=d.inst||'';document.getElementById('dm-addr').value=d.addr||'';}
+  else{['dm-name','dm-code'].forEach(i=>document.getElementById(i).value='');}
+  document.getElementById('disc-modal').classList.add('show');
+}
+function saveDisc(){
+  if(!DB.disciplines)DB.disciplines=[];
+  const name=document.getElementById('dm-name').value.trim();if(!name){toast('Name required',true);return;}
+  const d={name,code:document.getElementById('dm-code').value.trim(),inst:document.getElementById('dm-inst').value.trim(),addr:document.getElementById('dm-addr').value.trim()};
+  const idx=parseInt(document.getElementById('dm-idx').value);
+  if(idx>=0)DB.disciplines[idx]=d;else DB.disciplines.push(d);
+  save();closeModal('disc-modal');renderDiscs();toast('Discipline saved');
+}
+function delDisc(i){if(!confirm('Delete?'))return;DB.disciplines.splice(i,1);save();renderDiscs();}
+function renderDiscs(){
+  if(!DB.disciplines)DB.disciplines=[];
+  const g=document.getElementById('disc-grid');
+  if(!DB.disciplines.length){g.innerHTML='<div style="color:var(--muted);font-size:13px;grid-column:span 3;">No disciplines yet.</div>';return;}
+  g.innerHTML=DB.disciplines.map((d,i)=>`
+    <div class="card" style="border-top:3px solid var(--blue);">
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--bdeep);margin-bottom:3px;font-weight:600;">${d.code||'—'}</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px;">${d.name}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">${d.inst||''}</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-xs" onclick="openDiscModal(${i})">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="delDisc(${i})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════
+// FACULTY
+// ════════════════════════════════════════════════════
+function facDiscSel(sel){sel.innerHTML='<option value="">All / None</option>'+(DB.disciplines||[]).map(d=>`<option value="${d.name}">${d.name}</option>`).join('');}
+function openFacModal(idx){
+  document.getElementById('fac-modal-title').textContent=idx>=0?'Edit Faculty':'Add Faculty Member';
+  document.getElementById('fm-idx').value=idx>=0?idx:-1;
+  facDiscSel(document.getElementById('fm-disc'));
+  if(idx>=0){const f=DB.faculty[idx];['name','desig','disc','email','phone','eid'].forEach(k=>document.getElementById('fm-'+k).value=f[k]||'');}
+  else{['fm-name','fm-desig','fm-email','fm-phone','fm-eid'].forEach(i=>document.getElementById(i).value='');}
+  document.getElementById('fac-modal').classList.add('show');
+}
+function saveFac(){
+  if(!DB.faculty)DB.faculty=[];
+  const name=document.getElementById('fm-name').value.trim();if(!name){toast('Name required',true);return;}
+  const f={name,desig:document.getElementById('fm-desig').value.trim(),disc:document.getElementById('fm-disc').value,email:document.getElementById('fm-email').value.trim(),phone:document.getElementById('fm-phone').value.trim(),eid:document.getElementById('fm-eid').value.trim()};
+  const idx=parseInt(document.getElementById('fm-idx').value);
+  if(idx>=0)DB.faculty[idx]=f;else DB.faculty.push(f);
+  save();closeModal('fac-modal');renderFaculty();toast('Faculty saved');
+}
+function delFac(i){if(!confirm('Remove faculty?'))return;DB.faculty.splice(i,1);save();renderFaculty();}
+let facFilter='all';
+function renderFaculty(){
+  if(!DB.faculty)DB.faculty=[];
+  const fp=document.getElementById('fac-filter');
+  fp.innerHTML='<button class="pill '+(facFilter==='all'?'active':'')+'" onclick="setFacFilter(\'all\',this)">All</button>'+
+    (DB.disciplines||[]).map(d=>`<button class="pill ${facFilter===d.name?'active':''}" onclick="setFacFilter('${d.name}',this)">${d.name}</button>`).join('');
+  const g=document.getElementById('fac-grid');
+  const list=facFilter==='all'?DB.faculty:DB.faculty.filter(f=>f.disc===facFilter);
+  if(!list.length){g.innerHTML='<div style="color:var(--muted);font-size:13px;grid-column:span 3;">No faculty members found.</div>';return;}
+  g.innerHTML=list.map((f,li)=>{
+    const ri=DB.faculty.indexOf(f);
+    const initials=f.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const courses=Object.values(DB.courses||{}).filter(c=>c.meta?.facName===f.name);
+    return`<div class="fac-card">
+      <div class="fac-avatar">${initials}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="fac-name">${f.name}</div>
+        <div class="fac-meta">${f.desig||''}${f.disc?' · '+f.disc:''}</div>
+        <div class="fac-meta" style="margin-top:2px;">${courses.length} course(s) assigned</div>
+        <div style="display:flex;gap:5px;margin-top:8px;">
+          <button class="btn btn-ghost btn-xs" onclick="openFacModal(${ri})">Edit</button>
+          <button class="btn btn-danger btn-xs" onclick="delFac(${ri})">Remove</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function setFacFilter(f,el){facFilter=f;document.querySelectorAll('#fac-filter .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderFaculty();}
+
+// ════════════════════════════════════════════════════
+// COURSES LIST
+// ════════════════════════════════════════════════════
+function discSel(sel,val){sel.innerHTML=(DB.disciplines||[]).map(d=>`<option value="${d.name}" ${d.name===val?'selected':''}>${d.name}</option>`).join('');}
+function facSel(sel,disc,val){const list=disc?(DB.faculty||[]).filter(f=>!f.disc||f.disc===disc):(DB.faculty||[]);sel.innerHTML='<option value="">— Select Faculty —</option>'+list.map((f,i)=>`<option value="${f.name}" ${f.name===val?'selected':''}>${f.name}</option>`).join('');}
+function updateFacSelect(){const disc=document.getElementById('cm-disc').value;facSel(document.getElementById('cm-fac'),disc);}
+let courseFilter='all';
+function openCourseModal(cid){
+  document.getElementById('cm-title').textContent=cid?'Edit Course':'Add Course';
+  document.getElementById('cm-idx').value=cid||'';
+  discSel(document.getElementById('cm-disc'));
+  updateFacSelect();
+  if(cid&&DB.courses[cid]){
+    const m=DB.courses[cid].meta||{};
+    ['code','name','abbr','year','coprefix'].forEach(k=>document.getElementById('cm-'+k).value=m[k]||'');
+    document.getElementById('cm-disc').value=m.disc||'';
+    document.getElementById('cm-sem').value=m.sem||'3';
+    updateFacSelect();document.getElementById('cm-fac').value=m.facName||'';
+  }else{['cm-code','cm-name','cm-abbr','cm-year','cm-coprefix'].forEach(i=>document.getElementById(i).value='');}
+  document.getElementById('course-modal').classList.add('show');
+}
+function saveCourseModal(){
+  if(!DB.courses)DB.courses={};
+  const code=document.getElementById('cm-code').value.trim();const name=document.getElementById('cm-name').value.trim();
+  if(!code||!name){toast('Code and name required',true);return;}
+  const cid=document.getElementById('cm-idx').value||uid();
+  const meta={code,name,abbr:document.getElementById('cm-abbr').value.trim(),disc:document.getElementById('cm-disc').value,facName:document.getElementById('cm-fac').value,sem:document.getElementById('cm-sem').value,year:document.getElementById('cm-year').value.trim(),coprefix:document.getElementById('cm-coprefix').value.trim()};
+  if(!DB.courses[cid])DB.courses[cid]={meta,setup:{cos:[],iaWt:20,eaWt:80,targetPct:70,targetLvl:2.1,eaMax:80,eaScale:60,passPct:60},students:[],mapping:{},ia:{CA1:{co:'',max:10,marks:{}},CA2:{co:'',max:10,marks:{}},CA3:{co:'',max:10,marks:{}},CA4:{co:'',max:10,marks:{}},MSE:{cols:[],marks:{}}},ea:{marks:{},grades:{},eqMarks:{}},coAtt:{},poAtt:{},actionPlan:{}};
+  else DB.courses[cid].meta=meta;
+  save();closeModal('course-modal');renderCourses();toast('Course saved');
+}
+function delCourse(cid){if(!confirm('Delete this course and all its data?'))return;delete DB.courses[cid];if(activeCourseId()===cid){document.getElementById('active-course-id').value='';['sb-setup','sb-students','sb-copo','sb-ia','sb-ea','sb-indirect','sb-coatt','sb-poatt','sb-csum'].forEach(id=>document.getElementById(id).disabled=true);document.getElementById('sb-course-info').style.display='none';}save();renderCourses();toast('Course deleted',true);}
+function renderCourses(){
+  if(!DB.courses)DB.courses={};
+  const fp=document.getElementById('course-filter');
+  fp.innerHTML='<button class="pill '+(courseFilter==='all'?'active':'')+'" onclick="setCourseFilter(\'all\',this)">All</button>'+
+    (DB.disciplines||[]).map(d=>`<button class="pill ${courseFilter===d.name?'active':''}" onclick="setCourseFilter('${d.name}',this)">${d.name}</button>`).join('');
+  const g=document.getElementById('course-grid');
+  const cids=Object.keys(DB.courses);
+  const filt=courseFilter==='all'?cids:cids.filter(id=>DB.courses[id].meta?.disc===courseFilter);
+  if(!filt.length){g.innerHTML='<div style="color:var(--muted);font-size:13px;grid-column:span 3;">No courses found.</div>';return;}
+  g.innerHTML=filt.map(id=>{
+    const c=DB.courses[id];const m=c.meta||{};
+    const coCount=(c.setup?.cos||[]).length;
+    const studCount=(c.students||[]).length;
+    const isActive=activeCourseId()===id;
+    return`<div class="course-card ${isActive?'selected':''}" onclick="openCourse('${id}')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div class="course-card-code">${m.code||'?'}</div>
+        <span class="badge b-purp">${m.disc||'—'}</span>
+      </div>
+      <div class="course-card-name">${m.name||''}</div>
+      <div class="course-card-meta">${m.facName?'👤 '+m.facName+' · ':''} Sem ${m.sem||'?'} · ${m.year||''}</div>
+      <div style="display:flex;gap:6px;margin-top:10px;align-items:center;">
+        <span class="badge b-blue">${coCount} COs</span>
+        <span class="badge b-gray">${studCount} students</span>
+        <div style="flex:1;"></div>
+        <button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openCourseModal('${id}')">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();delCourse('${id}')">Del</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function setCourseFilter(f,el){courseFilter=f;document.querySelectorAll('#course-filter .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderCourses();}
+
+// ════════════════════════════════════════════════════
+// COURSE SETUP FORM
+// ════════════════════════════════════════════════════
+function getCourse(){const id=activeCourseId();return id&&DB.courses[id]?DB.courses[id]:null;}
+function renderSetupForm(){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  const m=c.meta||{},s=c.setup||{};
+  document.getElementById('setup-sub').textContent=`${m.code||''} — ${m.name||''}`;
+  document.getElementById('cs-code').value=m.code||'';document.getElementById('cs-name').value=m.name||'';
+  document.getElementById('cs-abbr').value=m.abbr||'';document.getElementById('cs-coprefix').value=m.coprefix||'';
+  document.getElementById('cs-sem').value=m.sem||'3';document.getElementById('cs-year').value=m.year||'';
+  document.getElementById('cs-label').value=s.label||'';
+  discSel(document.getElementById('cs-disc'),m.disc);document.getElementById('cs-disc').value=m.disc||'';
+  facSel(document.getElementById('cs-fac'),m.disc,m.facName);document.getElementById('cs-fac').value=m.facName||'';
+  document.getElementById('cs-iawt').value=s.iaWt||20;document.getElementById('cs-eawt').value=s.eaWt||80;
+  document.getElementById('cs-tpct').value=s.targetPct||70;document.getElementById('cs-tlvl').value=s.targetLvl||2.1;
+  document.getElementById('cs-eamax').value=s.eaMax||80;document.getElementById('cs-easc').value=s.eaScale||60;
+  document.getElementById('cs-passpct').value=s.passPct||60;
+  document.querySelectorAll('.cs-pp-txt').forEach(sp=>sp.textContent=s.passPct||60);
+  const ppLbl=document.getElementById('pp-rule-label');if(ppLbl)ppLbl.innerHTML=`pass threshold fixed at <strong>${s.passPct||60}%</strong> of marks`;
+  updateTlvlUI(s.targetLvl||2.1, s.targetPct||70);
+  renderCOList(c);
+}
+function saveCourseSetup(){
+  const c=getCourse();if(!c)return;
+  c.meta.code=document.getElementById('cs-code').value.trim();
+  c.meta.name=document.getElementById('cs-name').value.trim();
+  c.meta.abbr=document.getElementById('cs-abbr').value.trim();
+  c.meta.coprefix=document.getElementById('cs-coprefix').value.trim();
+  c.meta.sem=document.getElementById('cs-sem').value;
+  c.meta.year=document.getElementById('cs-year').value.trim();
+  c.meta.disc=document.getElementById('cs-disc').value;
+  c.meta.facName=document.getElementById('cs-fac').value;
+  if(!c.setup)c.setup={cos:[]};
+  c.setup.label=document.getElementById('cs-label').value.trim();
+  c.setup.iaWt=parseFloat(document.getElementById('cs-iawt').value)||20;
+  c.setup.eaWt=parseFloat(document.getElementById('cs-eawt').value)||80;
+  c.setup.targetPct=parseFloat(document.getElementById('cs-tpct').value)||70;
+  c.setup.targetLvl=parseFloat(document.getElementById('cs-tlvl').value)||2.1;
+  c.setup.eaMax=parseFloat(document.getElementById('cs-eamax').value)||80;
+  c.setup.eaScale=parseFloat(document.getElementById('cs-easc').value)||60;
+  c.setup.passPct=parseFloat(document.getElementById('cs-passpct').value)||60;
+  const rows=document.querySelectorAll('.co-row-item');
+  c.setup.cos=[];
+  rows.forEach(r=>{const code=r.querySelector('.co-code').value.trim();const stmt=r.querySelector('.co-stmt').value.trim();if(code)c.setup.cos.push({code,stmt});});
+  save();toast('Setup saved!');
+  document.getElementById('sb-cname').textContent=(c.meta.code||'')+(c.meta.name?' — '+c.meta.name:'');
+  document.getElementById('sb-cmeta').textContent=(c.meta.disc||'')+(c.meta.year?' · '+c.meta.year:'');
+}
+function renderCOList(c){
+  const cos=(c||getCourse())?.setup?.cos||[];
+  const div=document.getElementById('co-list');
+  div.innerHTML=cos.map((co,i)=>`<div class="co-row-item" style="display:grid;grid-template-columns:100px 1fr auto;gap:8px;align-items:center;margin-bottom:7px;">
+    <input class="co-code" value="${co.code||''}" placeholder="CO1"/>
+    <input class="co-stmt" value="${co.stmt||''}" placeholder="Students will be able to…"/>
+    <button class="btn btn-danger btn-xs" onclick="delCORow(${i})">×</button>
+  </div>`).join('');
+}
+function addCORow(){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  if(!c.setup)c.setup={cos:[]};if(!c.setup.cos)c.setup.cos=[];
+  c.setup.cos.push({code:`CO${c.setup.cos.length+1}`,stmt:''});renderCOList(c);
+}
+function delCORow(i){const c=getCourse();if(!c)return;c.setup.cos.splice(i,1);renderCOList(c);}
+
+// ════════════════════════════════════════════════════
+// STUDENTS
+// ════════════════════════════════════════════════════
+function renderStudents(){
+  const c=getCourse();if(!c)return;
+  document.getElementById('stud-sub').textContent=`${c.meta?.code||''} — ${c.meta?.name||''}`;
+  const s=c.students||[];
+  const t=document.getElementById('stud-tbody');
+  if(!s.length){t.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:32px;">No students yet.</td></tr>';return;}
+  t.innerHTML=s.map((st,i)=>`<tr>
+    <td style="color:var(--muted);font-size:12px;">${st.sr}</td>
+    <td><span class="badge b-gray">${st.roll}</span></td>
+    <td>${st.name}</td>
+    <td><button class="btn btn-danger btn-xs" onclick="delStud(${i})">×</button></td>
+  </tr>`).join('');
+}
+function setTargetLevel(lvl){
+  const map={1:{val:1,pct:0,desc:'Level 1 — <50% of students scoring ≥<span class="cs-pp-txt">'+( document.getElementById('cs-passpct')?.value||60)+'</span>% of marks'},2:{val:2,pct:50,desc:'Level 2 — 50–79% of students scoring ≥<span class="cs-pp-txt">'+(document.getElementById('cs-passpct')?.value||60)+'</span>% of marks'},3:{val:3,pct:80,desc:'Level 3 — ≥80% of students scoring ≥<span class="cs-pp-txt">'+(document.getElementById('cs-passpct')?.value||60)+'</span>% of marks'}};
+  const pp=document.getElementById('cs-passpct')?.value||60;
+  const descs={1:`Level 1 — <50% of students scoring ≥${pp}% of marks`,2:`Level 2 — 50–79% of students scoring ≥${pp}% of marks`,3:`Level 3 — ≥80% of students scoring ≥${pp}% of marks`};
+  document.getElementById('cs-tlvl').value=lvl;
+  document.getElementById('cs-tpct').value=lvl===3?80:lvl===2?50:0;
+  [1,2,3].forEach(n=>{const b=document.getElementById('tlvl-btn-'+n);if(b){b.style.background=n===lvl?'#111':'#fff';b.style.color=n===lvl?'#fff':'#374151';b.style.border=n===lvl?'1.5px solid #111':'1.5px solid #d1d5db';}});
+  const d=document.getElementById('tlvl-desc');if(d)d.innerHTML='<strong>Target:</strong> '+descs[lvl];
+}
+function onTargetLevelType(val){
+  const n=parseFloat(val);
+  [1,2,3].forEach(i=>{const b=document.getElementById('tlvl-btn-'+i);if(b){b.style.background='#fff';b.style.color='#374151';b.style.border='1.5px solid #d1d5db';}});
+  if(n===1||n===2||n===3){setTargetLevel(n);return;}
+  const pp=document.getElementById('cs-passpct')?.value||60;
+  const d=document.getElementById('tlvl-desc');if(d)d.innerHTML=`<strong>Target:</strong> Level ${val} — custom value`;
+}
+function onPassPctChange(val){
+  document.querySelectorAll('.cs-pp-txt').forEach(s=>s.textContent=val);
+  const lbl=document.getElementById('pp-rule-label');if(lbl)lbl.innerHTML=`pass threshold fixed at <strong>${val}%</strong> of marks`;
+  // refresh desc text with new pass mark
+  const cur=parseFloat(document.getElementById('cs-tlvl')?.value);
+  if(cur===1||cur===2||cur===3)setTargetLevel(cur);
+}
+function updateTlvlUI(lvl,pct){
+  // set buttons active state after loading a course
+  const n=Math.round(parseFloat(lvl)||0);
+  const pp=document.getElementById('cs-passpct')?.value||60;
+  [1,2,3].forEach(i=>{const b=document.getElementById('tlvl-btn-'+i);if(b){b.style.background=i===n?'#111':'#fff';b.style.color=i===n?'#fff':'#374151';b.style.border=i===n?'1.5px solid #111':'1.5px solid #d1d5db';}});
+  const descs={1:`Level 1 — <50% of students scoring ≥${pp}% of marks`,2:`Level 2 — 50–79% of students scoring ≥${pp}% of marks`,3:`Level 3 — ≥80% of students scoring ≥${pp}% of marks`};
+  const d=document.getElementById('tlvl-desc');
+  if(d)d.innerHTML=descs[n]?'<strong>Target:</strong> '+descs[n]:`<strong>Target:</strong> Level ${lvl} — custom value`;
+}
+function addStudRow(){const c=getCourse();if(!c)return;if(!c.students)c.students=[];c.students.push({sr:c.students.length+1,roll:'',name:''});save();renderStudents();}
+function delStud(i){const c=getCourse();if(!c)return;c.students.splice(i,1);save();renderStudents();}
+function deleteLastStudent(){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  if(!c.students||!c.students.length){toast('No records to delete',true);return;}
+  const last=c.students[c.students.length-1];
+  if(!confirm(`Delete the last record — ${last.roll||'(no roll)'} ${last.name||''}?`))return;
+  c.students.pop();
+  save();renderStudents();
+  toast('Last record deleted');
+}
+function togglePaste(){const p=document.getElementById('paste-panel');p.style.display=p.style.display==='none'?'block':'none';}
+function processPaste(){
+  const c=getCourse();if(!c)return;
+  const raw=document.getElementById('paste-in').value.trim();if(!raw){toast('Nothing to import',true);return;}
+  let rows=parsePasteRows(raw);
+  if(rows.length&&isPasteHeaderRow(rows[0]))rows=rows.slice(1);
+  c.students=[];
+  rows.forEach(p=>{
+    if(p.length<2)return;
+    let sr,roll,name;
+    if(p.length>=3&&/^\d+$/.test(p[0])){sr=parseInt(p[0]);roll=p[1];name=p[2];}
+    else{sr=c.students.length+1;roll=p[0];name=p[1];}
+    roll=(roll||'').trim();name=(name||'').trim();
+    if(roll||name)c.students.push({sr,roll,name});
+  });
+  save();renderStudents();togglePaste();toast(`Imported ${c.students.length} students`);
+}
+
+// ════════════════════════════════════════════════════
+// CO-PO MAPPING
+// ════════════════════════════════════════════════════
+const MVals=['-',1,2,3];
+function getMap(c,co,po){const v=(c.mapping?.[co]||{})[po];return(v===undefined||v===null)?'-':v;}
+function cycleMap(co,po,btn){
+  const c=getCourse();if(!c)return;
+  if(!c.mapping)c.mapping={};if(!c.mapping[co])c.mapping[co]={};
+  const cur=getMap(c,co,po);const next=MVals[(MVals.indexOf(cur)+1)%MVals.length];
+  c.mapping[co][po]=next;btn.textContent=next;btn.setAttribute('data-v',next);
+  const stl={'-':'background:var(--bg);color:var(--muted);border:1px solid var(--border);','1':'background:#f7f0e8;color:#3E2C23;border:1px solid #c8a88a;font-weight:700;','2':'background:#ece5dc;color:#2a1c15;border:1px solid #a07050;font-weight:700;','3':'background:#3E2C23;color:#fff;border:1px solid #3E2C23;font-weight:700;'};
+  btn.style.cssText=`width:32px;height:28px;border-radius:4px;font-size:12px;cursor:pointer;${stl[String(next)]||stl['-']}border:none;`;
+  save();
+}
+function renderCOPO(){
+  const c=getCourse();const g=document.getElementById('copo-grid');
+  if(!c||!c.setup?.cos?.length){g.innerHTML='<div style="color:var(--muted);font-size:13px;">Add COs in Setup first.</div>';return;}
+  const stl={'-':'background:var(--bg);color:var(--muted);border:1px solid var(--border);','1':'background:#f7f0e8;color:#3E2C23;border:1px solid #c8a88a;font-weight:700;','2':'background:#ece5dc;color:#2a1c15;border:1px solid #a07050;font-weight:700;','3':'background:#3E2C23;color:#fff;border:1px solid #3E2C23;font-weight:700;'};
+  let h=`<table style="border-collapse:collapse;min-width:900px;width:100%;font-size:12px;">
+    <thead><tr><th style="text-align:left;min-width:80px;padding:8px 10px;background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);">CO</th>
+    <th style="text-align:left;padding:8px;background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);font-size:11px;">Statement</th>
+    ${POS.map(p=>`<th style="padding:8px 5px;background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);font-size:10px;">${p}</th>`).join('')}</tr></thead><tbody>`;
+  c.setup.cos.forEach(co=>{
+    h+=`<tr><td style="padding:7px 10px;border:1px solid var(--border);"><span class="badge b-blue">${co.code}</span></td>
+      <td style="padding:7px 10px;border:1px solid var(--border);font-size:11px;color:var(--sub);max-width:200px;">${co.stmt||''}</td>
+      ${POS.map(p=>{const v=String(getMap(c,co.code,p));return`<td style="padding:4px;border:1px solid var(--border);text-align:center;"><button onclick="cycleMap('${co.code}','${p}',this)" style="width:32px;height:28px;border-radius:4px;font-size:12px;cursor:pointer;${stl[v]||stl['-']}border:none;">${v}</button></td>`;}).join('')}
+    </tr>`;
+  });
+  h+=`</tbody></table>`;g.innerHTML=h;
+}
+
+// ════════════════════════════════════════════════════
+// IA — CA1, CA2, CA3, CA4, MSE
+// ════════════════════════════════════════════════════
+let mseCols=0;
+function switchIA(test,el){
+  ['CA1','CA2','CA3','CA4','MSE'].forEach(t=>document.getElementById('ia-'+t).style.display='none');
+  document.getElementById('ia-'+test).style.display='block';
+  document.querySelectorAll('#ia-pills .pill').forEach(p=>p.classList.remove('active'));
+  if(el)el.classList.add('active');
+  // Load config values if course exists
+  const c=getCourse();
+  if(c&&c.ia&&c.ia[test]&&test!=='MSE'){
+    const tid=test.toLowerCase();
+    const el_co=document.getElementById(tid+'-co');
+    const el_max=document.getElementById(tid+'-max');
+    if(el_co)el_co.value=c.ia[test].co||'';
+    if(el_max)el_max.value=c.ia[test].max||10;
+    renderIATable(test);
+  }
+}
+function renderIATable(test){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  if(!c.students?.length){toast('Add students first',true);return;}
+  if(test==='MSE'){renderMSETable();return;}
+  const cfg=c.ia[test];
+  if(!cfg){toast('IA test not initialized',true);return;}
+  const tid=test.toLowerCase();
+  cfg.co=document.getElementById(tid+'-co').value.trim()||cfg.co||'';
+  cfg.max=parseFloat(document.getElementById(tid+'-max').value)||10;
+  if(!cfg.marks)cfg.marks={};
+  let h=`<table><thead><tr><th>Sr.</th><th>Roll No</th><th>Name</th><th>${cfg.co||test} (Max ${cfg.max})</th><th>%</th><th>Level</th></tr></thead><tbody>`;
+  c.students.forEach(s=>{
+    const v=cfg.marks[s.roll];const ab=isAbsent(v);
+    const pct=ab?null:(parseFloat(v)||0)/cfg.max*100;
+    h+=`<tr><td style="color:var(--muted);font-size:12px;">${s.sr}</td><td><span class="badge b-gray">${s.roll}</span></td><td>${s.name}</td>
+      <td><input type="text" style="width:90px;" value="${ab&&v?'Absent':v||''}" placeholder="Absent" onchange="saveIAMk('${test}','${s.roll}',this.value)"/></td>
+      <td style="font-size:12px;color:var(--sub);">${ab?'—':pct.toFixed(1)+'%'}</td>
+      <td>${ab?'<span class="badge b-gray">Absent</span>':lvlBadge(attLevel(pct))}</td></tr>`;
+  });
+  h+=`</tbody></table>`;document.getElementById('ia-'+test+'-tbl').innerHTML=h;
+  renderIAStats(test);
+}
+function saveIAMk(test,roll,val){const c=getCourse();if(!c)return;if(!c.ia[test].marks)c.ia[test].marks={};c.ia[test].marks[roll]=val.trim().toLowerCase()==='absent'?'Absent':val.trim();save();renderIAStats(test);}
+function renderIAStats(test){
+  const c=getCourse();if(!c)return;
+  const cfg=c.ia[test];if(!cfg)return;
+  const marks=cfg.marks||{};
+  const actuals=c.students.map(s=>marks[s.roll]).filter(v=>!isAbsent(v)).map(v=>parseFloat(v)||0);
+  if(!actuals.length){document.getElementById('ia-'+test+'-stats').innerHTML='';return;}
+  const avg=actuals.reduce((a,b)=>a+b,0)/actuals.length;
+  const pp=c.setup?.passPct||60;
+  const passing=actuals.filter(v=>(v/cfg.max*100)>=pp).length;
+  const passPct=passing/c.students.length*100;
+  document.getElementById('ia-'+test+'-stats').innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+    <div class="card" style="flex:1;padding:12px;"><div class="card-lbl" style="margin-bottom:5px;">Avg Marks</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${avg.toFixed(2)} / ${cfg.max}</div><div style="font-size:12px;color:var(--sub);">${(avg/cfg.max*100).toFixed(1)}%</div></div>
+    <div class="card" style="flex:1;padding:12px;"><div class="card-lbl" style="margin-bottom:5px;">Students &gt;${pp}%</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${passing} / ${c.students.length}</div><div style="font-size:12px;color:var(--sub);">${passPct.toFixed(1)}%</div></div>
+    <div class="card" style="flex:1;padding:12px;"><div class="card-lbl" style="margin-bottom:5px;">CO (${cfg.co}) Level</div><div style="margin-top:4px;">${lvlBadge(attLevel(passPct))}</div></div>
+  </div>`;
+}
+function toggleIAPasteOpen(test){const p=document.getElementById('ia-paste-panel-'+test);if(p)p.style.display=p.style.display==='none'?'block':'none';}
+function processIAPaste(test){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  const ta=document.getElementById('ia-paste-in-'+test);
+  const raw=ta.value.trim();if(!raw){toast('Nothing to import',true);return;}
+  let rows=parsePasteRows(raw);
+  if(rows.length&&isPasteHeaderRow(rows[0]))rows=rows.slice(1);
+  if(!c.ia[test])c.ia[test]={co:'',max:10,marks:{}};
+  if(!c.ia[test].marks)c.ia[test].marks={};
+  let updated=0,added=0;
+  rows.forEach(p=>{
+    if(p.length<2)return;
+    let roll,name,marks;
+    if(p.length>=3){roll=p[0];name=p[1];marks=p[2];}
+    else{roll=p[0];marks=p[1];name='';}
+    roll=(roll||'').trim();marks=(marks||'').trim();if(!roll)return;
+    const{added:wasAdded}=findOrCreateStudent(c,roll,name);if(wasAdded)added++;
+    c.ia[test].marks[roll]=marks.toLowerCase()==='absent'?'Absent':marks;
+    updated++;
+  });
+  save();renderStudents();renderIATable(test);toggleIAPasteOpen(test);
+  ta.value='';
+  toast(`Imported ${test} marks for ${updated} student(s)${added?` (${added} new added to roster)`:''}`);
+}
+function addMSECol(){mseCols++;const c=document.getElementById('mse-cols');const d=document.createElement('div');d.id='mc'+mseCols;d.style.cssText='display:flex;gap:6px;align-items:flex-end;background:var(--bpale);padding:8px;border-radius:7px;border:1px solid var(--bborder);';d.innerHTML=`<div class="fg"><div class="fl">CO</div><input style="width:75px;" class="mc-co" placeholder="CO1"/></div><div class="fg"><div class="fl">Max</div><input type="number" style="width:60px;" class="mc-max" value="10"/></div><div class="fg"><div class="fl">Label</div><input style="width:65px;" class="mc-label" placeholder="Q1"/></div><button class="btn btn-danger btn-xs" onclick="this.parentNode.remove()">×</button>`;c.appendChild(d);}
+function renderMSETable(){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  if(!c.students?.length){toast('Add students first',true);return;}
+  const colDivs=document.querySelectorAll('#mse-cols > div');
+  if(colDivs.length>0){c.ia.MSE.cols=[];colDivs.forEach(d=>{const co=d.querySelector('.mc-co').value.trim();const max=parseFloat(d.querySelector('.mc-max').value)||10;const label=d.querySelector('.mc-label').value.trim();if(co)c.ia.MSE.cols.push({co,max,label:label||co});});}
+  const cols=c.ia.MSE.cols||[];if(!cols.length){toast('Add MSE columns first',true);return;}
+  if(!c.ia.MSE.marks)c.ia.MSE.marks={};
+  let h=`<table><thead><tr><th>Sr.</th><th>Roll No</th><th>Name</th>${cols.map(col=>`<th>${col.label||col.co}<br/><span style="font-size:10px;color:var(--muted);">(/${col.max})</span></th>`).join('')}<th>Total</th><th>%</th><th>Level</th></tr></thead><tbody>`;
+  const maxT=cols.reduce((a,col)=>a+col.max,0);
+  c.students.forEach(s=>{
+    if(!c.ia.MSE.marks[s.roll])c.ia.MSE.marks[s.roll]={};
+    let tot=0;
+    const cells=cols.map((col,ci)=>{const v=c.ia.MSE.marks[s.roll][ci];const ab=isAbsent(v);if(!ab)tot+=parseFloat(v)||0;return`<td><input type="text" style="width:60px;" value="${ab&&v?'Absent':v||''}" placeholder="—" onchange="saveMSEMk('${s.roll}',${ci},this.value)"/></td>`;}).join('');
+    const pct=maxT>0?(tot/maxT*100):0;
+    h+=`<tr><td style="color:var(--muted);font-size:12px;">${s.sr}</td><td><span class="badge b-gray">${s.roll}</span></td><td>${s.name}</td>${cells}<td style="font-weight:600;">${tot}</td><td style="font-size:12px;color:var(--sub);">${pct.toFixed(1)}%</td><td>${lvlBadge(attLevel(pct))}</td></tr>`;
+  });
+  h+=`</tbody></table>`;document.getElementById('ia-MSE-tbl').innerHTML=h;save();
+}
+function saveMSEMk(roll,ci,val){const c=getCourse();if(!c)return;if(!c.ia.MSE.marks[roll])c.ia.MSE.marks[roll]={};c.ia.MSE.marks[roll][ci]=val.trim().toLowerCase()==='absent'?'Absent':val.trim();save();}
+function toggleMSEPasteOpen(){const p=document.getElementById('mse-paste-panel');p.style.display=p.style.display==='none'?'block':'none';}
+function processMSEPaste(){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  const cols=c.ia?.MSE?.cols||[];
+  if(!cols.length){toast('Add MSE columns first',true);return;}
+  const raw=document.getElementById('mse-paste-in').value.trim();if(!raw){toast('Nothing to import',true);return;}
+  let rows=parsePasteRows(raw);
+  if(rows.length&&isPasteHeaderRow(rows[0]))rows=rows.slice(1);
+  if(!c.ia.MSE.marks)c.ia.MSE.marks={};
+  let updated=0,added=0;
+  rows.forEach(p=>{
+    if(p.length<2)return;
+    let roll,name,rest;
+    if(p.length>=cols.length+2){roll=p[0];name=p[1];rest=p.slice(2,2+cols.length);}
+    else{roll=p[0];name='';rest=p.slice(1,1+cols.length);}
+    roll=(roll||'').trim();if(!roll)return;
+    const{added:wasAdded}=findOrCreateStudent(c,roll,name);if(wasAdded)added++;
+    if(!c.ia.MSE.marks[roll])c.ia.MSE.marks[roll]={};
+    rest.forEach((v,ci)=>{const val=(v||'').trim();c.ia.MSE.marks[roll][ci]=val.toLowerCase()==='absent'?'Absent':val;});
+    updated++;
+  });
+  save();renderStudents();renderMSETable();toggleMSEPasteOpen();
+  document.getElementById('mse-paste-in').value='';
+  toast(`Imported MSE marks for ${updated} student(s)${added?` (${added} new added to roster)`:''}`);
+}
+
+// ════════════════════════════════════════════════════
+// EA
+// ════════════════════════════════════════════════════
+function renderEA(){
+  const c=getCourse();if(!c)return;
+  document.getElementById('easc-lbl').textContent=c.setup?.eaScale||60;
+  if(!c.students?.length){document.getElementById('ea-tbody').innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">Add students first.</td></tr>';return;}
+  const sc=c.setup?.eaScale||60;
+  if(!c.ea)c.ea={marks:{},grades:{},eqMarks:{}};
+  let h='';
+  c.students.forEach(s=>{
+    const g=c.ea.grades[s.roll]||'';const ext=c.ea.marks[s.roll];const ab=isAbsent(ext)&&!g;
+    const extV=g?(GRADES[g]||0)*sc/100:parseFloat(ext)||0;const pct=sc>0?(extV/sc*100):0;
+    const lvl=g==='F'||ab?1:attLevel(pct);
+    h+=`<tr><td style="color:var(--muted);font-size:12px;">${s.sr}</td><td><span class="badge b-gray">${s.roll}</span></td><td>${s.name}</td>
+      <td><select onchange="saveEAGrade('${s.roll}',this.value)" style="width:80px;">${['','O','A++','A+','A','B+','B','C+','C','D','F'].map(k=>`<option value="${k}" ${g===k?'selected':''}>${k||'—'}</option>`).join('')}</select></td>
+      <td><input type="number" style="width:75px;" value="${c.ea.eqMarks?.[s.roll]||''}" placeholder="—" onchange="saveEAEq('${s.roll}',this.value)"/></td>
+      <td><input type="number" style="width:75px;" value="${ab?'':ext||''}" placeholder="Absent" onchange="saveEAMk('${s.roll}',this.value)"/></td>
+      <td>${ab?'<span class="badge b-gray">Absent</span>':lvlBadge(lvl)}</td></tr>`;
+  });
+  document.getElementById('ea-tbody').innerHTML=h;renderEAStats();
+}
+function saveEAGrade(roll,val){const c=getCourse();if(!c)return;if(!c.ea.grades)c.ea.grades={};c.ea.grades[roll]=val;if(val&&GRADES[val]!==undefined){if(!c.ea.marks)c.ea.marks={};c.ea.marks[roll]=((GRADES[val]||0)*c.setup.eaScale/100).toFixed(1);}save();renderEA();}
+function toggleEAPasteOpen(){const p=document.getElementById('ea-paste-panel');p.style.display=p.style.display==='none'?'block':'none';}
+function processEAPaste(){
+  const c=getCourse();if(!c){toast('Open a course first',true);return;}
+  const raw=document.getElementById('ea-paste-in').value.trim();if(!raw){toast('Nothing to import',true);return;}
+  let rows=parsePasteRows(raw);
+  if(rows.length&&isPasteHeaderRow(rows[0]))rows=rows.slice(1);
+  if(!c.ea)c.ea={marks:{},grades:{},eqMarks:{}};
+  let updated=0,added=0;
+  rows.forEach(p=>{
+    if(p.length<2)return;
+    let roll,name,val;
+    if(p.length>=3){roll=p[0];name=p[1];val=p[2];}
+    else{roll=p[0];val=p[1];name='';}
+    roll=(roll||'').trim();val=(val||'').trim();if(!roll||!val)return;
+    const{added:wasAdded}=findOrCreateStudent(c,roll,name);if(wasAdded)added++;
+    const valUp=val.toUpperCase();
+    if(GRADES.hasOwnProperty(valUp)){
+      c.ea.grades[roll]=valUp;
+      c.ea.marks[roll]=((GRADES[valUp]||0)*(c.setup?.eaScale||60)/100).toFixed(1);
+    }else{
+      c.ea.marks[roll]=val.toLowerCase()==='absent'?'Absent':val;
+    }
+    updated++;
+  });
+  save();renderStudents();renderEA();toggleEAPasteOpen();
+  document.getElementById('ea-paste-in').value='';
+  toast(`Imported EA results for ${updated} student(s)${added?` (${added} new added to roster)`:''}`);
+}
+function saveEAMk(roll,val){const c=getCourse();if(!c)return;if(!c.ea.marks)c.ea.marks={};c.ea.marks[roll]=val;save();}
+function saveEAEq(roll,val){const c=getCourse();if(!c)return;if(!c.ea.eqMarks)c.ea.eqMarks={};c.ea.eqMarks[roll]=val;save();}
+function renderEAStats(){
+  const c=getCourse();if(!c)return;const sc=c.setup?.eaScale||60;
+  const marks=c.ea?.marks||{};const actuals=c.students.map(s=>marks[s.roll]).filter(v=>!isAbsent(v)).map(v=>parseFloat(v)||0);
+  if(!actuals.length){document.getElementById('ea-stats').innerHTML='';return;}
+  const avg=actuals.reduce((a,b)=>a+b,0)/actuals.length;const eapp=c.setup?.passPct||60;const passing=actuals.filter(v=>v/sc*100>=eapp).length;const pp=passing/c.students.length*100;
+  document.getElementById('ea-stats').innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+    <div class="card" style="flex:1;padding:12px;"><div class="card-lbl" style="margin-bottom:5px;">EA Avg (/${sc})</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${avg.toFixed(1)}</div><div style="font-size:12px;color:var(--sub);">${(avg/sc*100).toFixed(1)}%</div></div>
+    <div class="card" style="flex:1;padding:12px;"><div class="card-lbl" style="margin-bottom:5px;">Students &gt;${eapp}%</div><div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${passing}/${c.students.length}</div><div style="font-size:12px;color:var(--sub);">${pp.toFixed(1)}%</div></div>
+    <div class="card" style="flex:1;padding:12px;"><div class="card-lbl" style="margin-bottom:5px;">EA Level</div><div style="margin-top:4px;">${lvlBadge(attLevel(pp))}</div></div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// INDIRECT ATTAINMENT
+// ════════════════════════════════════════════════════
+function renderIndirect(){
+  const c=getCourse();if(!c){document.getElementById('indirect-co-table').innerHTML='<div style="color:var(--muted);font-size:13px;">Open a course first.</div>';return;}
+  const cos=c.setup?.cos||[];
+  if(!cos.length){document.getElementById('indirect-co-table').innerHTML='<div style="color:var(--muted);font-size:13px;">Define COs in Setup first.</div>';return;}
+  if(!c.indirect)c.indirect={surveyName:'Course Exit Survey',weight:20,levels:{}};
+  document.getElementById('ind-survey-name').value=c.indirect.surveyName||'Course Exit Survey';
+  document.getElementById('ind-weight').value=c.indirect.weight||20;
+  let h=`<div class="tbl-wrap"><table><thead><tr>
+    <th>CO Code</th><th>CO Statement</th>
+    <th>Indirect Level (1/2/3)</th>
+    <th>Based On</th>
+    <th>Remarks</th>
+  </tr></thead><tbody>`;
+  cos.forEach(co=>{
+    const lv=c.indirect.levels[co.code]||{};
+    h+=`<tr>
+      <td><span class="badge b-blue">${co.code}</span></td>
+      <td style="font-size:12px;color:var(--sub);max-width:220px;">${co.stmt||'—'}</td>
+      <td><select style="width:80px;" onchange="setIndirectLevel('${co.code}',this.value)">
+        <option value="">—</option>
+        <option value="1" ${lv.level==1?'selected':''}>1 — Low</option>
+        <option value="2" ${lv.level==2?'selected':''}>2 — Medium</option>
+        <option value="3" ${lv.level==3?'selected':''}>3 — High</option>
+      </select></td>
+      <td><input style="width:160px;font-size:12px;" value="${lv.basis||''}" placeholder="e.g. Exit Survey" onchange="setIndirectBasis('${co.code}',this.value)"/></td>
+      <td><input style="width:180px;font-size:12px;" value="${lv.remark||''}" placeholder="Remarks…" onchange="setIndirectRemark('${co.code}',this.value)"/></td>
+    </tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  document.getElementById('indirect-co-table').innerHTML=h;
+}
+function setIndirectLevel(co,val){const c=getCourse();if(!c)return;if(!c.indirect)c.indirect={weight:20,levels:{}};if(!c.indirect.levels[co])c.indirect.levels[co]={};c.indirect.levels[co].level=parseFloat(val)||null;save();}
+function setIndirectBasis(co,val){const c=getCourse();if(!c)return;if(!c.indirect)c.indirect={weight:20,levels:{}};if(!c.indirect.levels[co])c.indirect.levels[co]={};c.indirect.levels[co].basis=val;save();}
+function setIndirectRemark(co,val){const c=getCourse();if(!c)return;if(!c.indirect)c.indirect={weight:20,levels:{}};if(!c.indirect.levels[co])c.indirect.levels[co]={};c.indirect.levels[co].remark=val;save();}
+async function saveIndirect(){
+  const c=getCourse();if(!c)return;
+  if(!c.indirect)c.indirect={levels:{}};
+  c.indirect.surveyName=document.getElementById('ind-survey-name').value.trim();
+  c.indirect.weight=parseFloat(document.getElementById('ind-weight').value)||20;
+  await save();toast('Indirect attainment saved!');
+}
+
+// ════════════════════════════════════════════════════
+// CO ATTAINMENT CALC
+// ════════════════════════════════════════════════════
+function calcCO(cObj){
+  const c=cObj||getCourse();if(!c)return;
+  const iaW=(c.setup?.iaWt||20)/100;const eaW=(c.setup?.eaWt||80)/100;const tgt=c.setup?.targetLvl||2.1;
+  const eaLvl=getEALevel(c);
+  const indWeight=(c.indirect?.weight||20)/100;
+  const dirWeight=1-indWeight;
+  c.coAtt={};
+  (c.setup?.cos||[]).forEach(co=>{
+    const iaLvl=getIALevelForCO(c,co.code);
+    const iaC=iaLvl!=null?iaLvl*iaW:0;const eaC=eaLvl!=null?eaLvl*eaW:0;
+    const directFinal=iaC+eaC;
+    const indLvl=c.indirect?.levels?.[co.code]?.level||null;
+    const finalLevel=indLvl!=null?(directFinal*dirWeight+indLvl*indWeight):directFinal;
+    const achieved=finalLevel>=tgt;
+    c.coAtt[co.code]={iaLvl,eaLvl,iaC,eaC,directFinal,indLvl,finalLevel,achieved,pct:tgt>0?+(finalLevel/tgt*100).toFixed(1):0,gap:achieved?0:+(tgt-finalLevel).toFixed(2)};
+  });
+  if(!cObj){
+    save();
+    const sc=c.setup?.eaScale||60;const pp=c.setup?.passPct||60;const thresholdPP=sc*(pp/100);
+    const iaTests=['CA1','CA2','CA3','CA4'];
+    let thresholdCards=iaTests.map(t=>{
+      const max=c.ia?.[t]?.max||10;
+      return`<div class="card" style="flex:1;min-width:120px;padding:12px;border-top:3px solid var(--bborder);">
+        <div class="card-lbl" style="margin-bottom:4px;">${t} Threshold (${pp}%)</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${(max*(pp/100)).toFixed(0)} / ${max}</div>
+        <div style="font-size:11px;color:var(--muted);">Students must score ≥${(max*(pp/100)).toFixed(0)}</div>
+      </div>`;
+    }).join('');
+    let h=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <div class="card" style="flex:1;min-width:120px;padding:12px;border-top:3px solid var(--bborder);">
+        <div class="card-lbl" style="margin-bottom:4px;">EA Threshold (${pp}%)</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${thresholdPP.toFixed(0)} / ${sc}</div>
+        <div style="font-size:11px;color:var(--muted);">Students must score ≥${thresholdPP.toFixed(0)}</div>
+      </div>${thresholdCards}
+      <div class="card" style="flex:1;min-width:120px;padding:12px;border-top:3px solid var(--aborder);">
+        <div class="card-lbl" style="margin-bottom:4px;">Target Level</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${tgt}</div>
+        <div style="font-size:11px;color:var(--muted);">Direct×${Math.round(dirWeight*100)}% + Indirect×${Math.round(indWeight*100)}%</div>
+      </div>
+    </div>`;
+    h+=`<div class="info-box" style="margin-bottom:14px;">
+      <strong>Level Rules (Pass Mark: ${pp}%):</strong>&nbsp;
+      <span class="badge b-green">Level 3</span> ≥80% students score ≥${pp}% &nbsp;|&nbsp;
+      <span class="badge b-amber">Level 2</span> 50–79% score ≥${pp}% &nbsp;|&nbsp;
+      <span class="badge b-red">Level 1</span> &lt;50% score ≥${pp}%
+    </div>`;
+    h+=`<div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>CO</th><th>Statement</th>
+        <th>IA Lvl</th><th>EA Lvl</th>
+        <th>IA×${c.setup?.iaWt||20}%</th><th>EA×${c.setup?.eaWt||80}%</th>
+        <th>Direct</th><th>Indirect Lvl</th>
+        <th>Final Att.</th><th>Target</th>
+        <th>Achieved?</th><th>% of Target</th><th>Gap</th>
+      </tr></thead><tbody>`;
+    (c.setup?.cos||[]).forEach(co=>{
+      const a=c.coAtt[co.code]||{};
+      h+=`<tr>
+        <td><span class="badge b-blue">${c.meta?.coprefix||''}.${co.code.replace('CO','')}</span></td>
+        <td style="font-size:12px;color:var(--sub);max-width:160px;">${co.stmt||''}</td>
+        <td>${a.iaLvl!=null?lvlBadge(Math.round(a.iaLvl)):'<span class="badge b-gray">—</span>'}</td>
+        <td>${a.eaLvl!=null?lvlBadge(Math.round(a.eaLvl)):'<span class="badge b-gray">—</span>'}</td>
+        <td style="font-size:12px;">${(a.iaC||0).toFixed(2)}</td><td style="font-size:12px;">${(a.eaC||0).toFixed(2)}</td>
+        <td style="font-size:13px;font-weight:600;color:var(--bdeep);">${(a.directFinal||0).toFixed(2)}</td>
+        <td style="text-align:center;">${a.indLvl!=null?lvlBadge(Math.round(a.indLvl)):'<span class="badge b-gray">—</span>'}</td>
+        <td style="font-weight:700;font-size:15px;color:${a.achieved?'var(--green)':'var(--red)'};">${(a.finalLevel||0).toFixed(2)}</td>
+        <td><span class="badge b-amber">${tgt}</span></td>
+        <td>${a.achieved?'<span class="badge b-green">✓ Yes</span>':'<span class="badge b-red">✗ No</span>'}</td>
+        <td style="font-size:12px;">${a.pct||0}%</td>
+        <td style="font-size:12px;font-weight:600;color:${a.gap>0?'var(--red)':'var(--green)'};">${a.gap||0}</td>
+      </tr>`;
+    });
+    h+=`</tbody></table></div>`;
+    document.getElementById('co-att-out').innerHTML=h;
+  }
+  return c.coAtt;
+}
+function getIALevelForCO(c,co){
+  const levels=[];
+  ['CA1','CA2','CA3','CA4'].forEach(test=>{
+    if(c.ia&&c.ia[test]&&c.ia[test].co===co){
+      const l=testLevel(c,test);if(l!==null)levels.push(l);
+    }
+  });
+  (c.ia?.MSE?.cols||[]).forEach((col,ci)=>{if(col.co===co){const l=mseColLevel(c,ci,col.max);if(l!==null)levels.push(l);}});
+  return levels.length?levels.reduce((a,b)=>a+b,0)/levels.length:null;
+}
+function testLevel(c,test){
+  if(!c.ia||!c.ia[test])return null;
+  const marks=c.ia[test].marks||{};const max=c.ia[test].max||10;const pp=c.setup?.passPct||60;
+  const actuals=(c.students||[]).map(s=>marks[s.roll]).filter(v=>!isAbsent(v)).map(v=>parseFloat(v)||0);
+  if(!actuals.length)return null;
+  return attLevel(actuals.filter(v=>(v/max*100)>=pp).length/(c.students||[]).length*100);
+}
+function mseColLevel(c,ci,max){
+  const marks=c.ia?.MSE?.marks||{};const pp=c.setup?.passPct||60;
+  const actuals=(c.students||[]).map(s=>{const rm=marks[s.roll]||{};const v=rm[ci];return isAbsent(v)?null:parseFloat(v)||0;}).filter(v=>v!==null);
+  if(!actuals.length)return null;
+  return attLevel(actuals.filter(v=>(v/max*100)>=pp).length/(c.students||[]).length*100);
+}
+function getEALevel(c){
+  const sc=c.setup?.eaScale||60;const marks=c.ea?.marks||{};const pp=c.setup?.passPct||60;
+  const actuals=(c.students||[]).map(s=>marks[s.roll]).filter(v=>!isAbsent(v)).map(v=>parseFloat(v)||0);
+  if(!actuals.length)return null;
+  return attLevel(actuals.filter(v=>v/sc*100>=pp).length/(c.students||[]).length*100);
+}
+
+function calcPO(cObj){
+  const c=cObj||getCourse();if(!c)return;
+  calcCO(c);
+  c.poAtt={};POS.forEach(po=>c.poAtt[po]={scores:[],avg:0,pct:0});
+  (c.setup?.cos||[]).forEach(co=>{
+    const att=c.coAtt[co.code]?.finalLevel||0;
+    POS.forEach(po=>{
+      const mv=getMap(c,co.code,po);if(mv==='-'||!mv||mv===0)return;
+      const mN=parseInt(mv)||0;if(!mN)return;
+      c.poAtt[po].scores.push({co:co.code,mapVal:mN,coAtt:att,poScore:(att*mN)/3});
+    });
+  });
+  POS.forEach(po=>{const sc=c.poAtt[po].scores;if(sc.length){c.poAtt[po].avg=sc.reduce((a,b)=>a+b.poScore,0)/sc.length;c.poAtt[po].pct=+(c.poAtt[po].avg/3*100).toFixed(2);}});
+  save();
+  if(!cObj){
+    let h=`<div class="col2">
+    <div class="tbl-wrap" style="overflow-x:auto;"><table style="font-size:12px;min-width:700px;">
+      <thead><tr><th>CO</th><th>Att.</th>${POS.map(p=>`<th style="font-size:10px;">${p}</th>`).join('')}</tr></thead><tbody>`;
+    (c.setup?.cos||[]).forEach(co=>{
+      const att=c.coAtt[co.code]?.finalLevel||0;
+      h+=`<tr><td><span class="badge b-blue">${co.code}</span></td>
+        <td style="font-weight:700;color:${att>=(c.setup?.targetLvl||2.1)?'var(--green)':'var(--red)'};">${att.toFixed(2)}</td>
+        ${POS.map(po=>{const mv=getMap(c,co.code,po);const sc=mv==='-'||!mv?0:(att*parseInt(mv||0))/3;const cls=mv==='-'||!mv?'heat-na':sc>2?'heat-3':sc>1?'heat-2':sc>0?'heat-1':'heat-0';return`<td class="${cls}" style="text-align:center;padding:5px;">${mv==='-'||!mv?'—':sc.toFixed(2)}</td>`;}).join('')}
+      </tr>`;
+    });
+    h+=`<tr style="background:var(--bpale);"><td colspan="2" style="font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;">PO Avg</td>
+      ${POS.map(po=>{const v=c.poAtt[po].avg;return`<td style="text-align:center;color:${v>0?'var(--blue)':'var(--muted)'};font-size:12px;font-weight:700;">${v>0?v.toFixed(2):'—'}</td>`;}).join('')}
+    </tr></tbody></table></div>
+    <div class="card">
+      <div class="card-lbl">PO Attainment %</div>
+      ${POS.map(po=>{const sc=c.poAtt[po];if(!sc.scores.length)return`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--bsoft);"><span style="font-size:12px;color:var(--muted);">${po}</span><span style="font-size:12px;color:var(--muted);">—</span></div>`;const pct=parseFloat(sc.pct);const col=pct>=60?'var(--green)':pct>=40?'var(--amber)':'var(--red)';return`<div style="margin-bottom:7px;"><div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span style="font-size:12px;font-weight:600;color:var(--sub);">${po}</span><span style="font-size:12px;font-weight:700;color:${col};">${pct.toFixed(2)}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${col};"></div></div></div>`;}).join('')}
+    </div></div>`;
+    document.getElementById('po-att-out').innerHTML=h;
+  }
+}
+
+// ════════════════════════════════════════════════════
+// SAR COURSE SUMMARY — FULL REPORT
+// ════════════════════════════════════════════════════
+function renderCourseSummary(){
+  const c=getCourse();
+  if(!c){document.getElementById('course-summary-out').innerHTML='<div style="color:var(--muted);">Open a course first.</div>';return;}
+  calcCO(c);calcPO(c);
+  const m=c.meta||{};const s=c.setup||{};
+  const sc=s.eaScale||60;
+  const pp=s.passPct||60;
+  const tgt=s.targetLvl||2.1;
+  const indWeight=(c.indirect?.weight||20)/100;
+  const dirWeight=1-indWeight;
+  document.getElementById('csum-sub').textContent=`${m.code||''} — ${m.name||''} · ${m.disc||''} · ${m.facName||''}`;
+  const discInfo=(DB.disciplines||[]).find(d=>d.name===m.disc)||{};
+  const todayStr=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+
+  // ── LETTERHEAD ──
+  let h=`<div style="text-align:center;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--bdeep);">
+    <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--bdeep);">${discInfo.inst||"MGM's JNEC"}</div>
+    <div style="font-size:12px;color:var(--sub);margin-top:2px;">${discInfo.addr||'CIDCO N-6 AURANGABAD'}</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:6px;">Department of ${m.disc||'—'}</div>
+    <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--blue);margin-top:10px;">CO-PO Attainment Report (SAR)</div>
+    <div style="font-size:13px;font-weight:600;color:var(--bdeep);margin-top:2px;">${m.code||''} — ${m.name||''}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px;">Generated on ${todayStr}</div>
+  </div>`;
+
+  // ── SECTION 1: Course Info ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">1. Course Information</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:13px;">
+      <div><div class="fl">Subject Code</div><div style="font-weight:600;color:var(--bdeep);">${m.code||'—'}</div></div>
+      <div><div class="fl">Subject Name</div><div style="font-weight:600;color:var(--bdeep);">${m.name||'—'}</div></div>
+      <div><div class="fl">Discipline</div><div style="font-weight:600;color:var(--bdeep);">${m.disc||'—'}</div></div>
+      <div><div class="fl">Faculty</div><div style="font-weight:600;color:var(--bdeep);">${m.facName||'—'}</div></div>
+      <div><div class="fl">Semester</div><div style="font-weight:600;color:var(--bdeep);">Sem ${m.sem||'—'}</div></div>
+      <div><div class="fl">Academic Year</div><div style="font-weight:600;color:var(--bdeep);">${m.year||'—'}</div></div>
+      <div><div class="fl">IA Weightage</div><div style="font-weight:600;color:var(--bdeep);">${s.iaWt||20}%</div></div>
+      <div><div class="fl">EA Weightage</div><div style="font-weight:600;color:var(--bdeep);">${s.eaWt||80}%</div></div>
+      <div><div class="fl">Target Level</div><div style="font-weight:600;color:var(--bdeep);">${tgt}</div></div>
+      <div><div class="fl">EA Max Marks</div><div style="font-weight:600;color:var(--bdeep);">${s.eaMax||80}</div></div>
+      <div><div class="fl">EA Scale</div><div style="font-weight:600;color:var(--bdeep);">/${sc}</div></div>
+      <div><div class="fl">Total Students</div><div style="font-weight:600;color:var(--bdeep);">${(c.students||[]).length}</div></div>
+    </div>
+  </div>`;
+
+  // ── SECTION 2: Course Outcomes ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">2. Course Outcomes (COs)</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>#</th><th>CO Code</th><th>CO Statement</th></tr></thead>
+      <tbody>${(s.cos||[]).map((co,i)=>`<tr><td style="color:var(--muted);">${i+1}</td><td><span class="badge b-blue">${m.coprefix||''}.${co.code.replace('CO','')}</span></td><td style="font-size:13px;">${co.stmt||'—'}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+
+  // ── SECTION 3: CO-PO Mapping ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">3. CO-PO-PSO Mapping Matrix</div>
+    <div style="overflow-x:auto;"><table style="border-collapse:collapse;width:100%;font-size:12px;">
+      <thead><tr>
+        <th style="background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);padding:8px 10px;">CO</th>
+        ${POS.map(p=>`<th style="background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);padding:8px;text-align:center;">${p}</th>`).join('')}
+      </tr></thead>
+      <tbody>
+      ${(s.cos||[]).map(co=>{
+        const stls={'1':'background:#f7f0e8;color:#3E2C23;font-weight:700;','2':'background:#ece5dc;color:#2a1c15;font-weight:700;','3':'background:#3E2C23;color:#fff;font-weight:700;'};
+        return`<tr>
+          <td style="border:1px solid var(--border);padding:7px 10px;"><span class="badge b-blue">${co.code}</span></td>
+          ${POS.map(p=>{const v=String(getMap(c,co.code,p));const s2=stls[v]||'background:var(--bg);color:var(--muted);';return`<td style="border:1px solid var(--border);text-align:center;padding:7px;${s2}">${v==='-'?'—':v}</td>`;}).join('')}
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>
+    <div style="margin-top:8px;font-size:11px;color:var(--muted);">1=Low &nbsp;|&nbsp; 2=Medium &nbsp;|&nbsp; 3=High &nbsp;|&nbsp; —=No Mapping</div>
+  </div>`;
+
+  // ── SECTION 4: Thresholds ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">4. Assessment Thresholds (${pp}% Pass Mark)</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="card" style="flex:1;min-width:100px;padding:12px;border-top:3px solid var(--blue);">
+        <div class="card-lbl">EA Threshold</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${(sc*(pp/100)).toFixed(0)} / ${sc}</div>
+      </div>
+      ${['CA1','CA2','CA3','CA4'].map(t=>{const max=c.ia?.[t]?.max||10;return`<div class="card" style="flex:1;min-width:100px;padding:12px;border-top:3px solid var(--blue);">
+        <div class="card-lbl">${t} Threshold</div>
+        <div style="font-family:'Playfair Display',serif;font-size:20px;color:var(--bdeep);">${(max*(pp/100)).toFixed(0)} / ${max}</div>
+      </div>`;}).join('')}
+    </div>
+    <div class="info-box" style="margin-top:10px;margin-bottom:0;">
+      <strong>Level Rules (Pass Mark: ${pp}%):</strong>&nbsp;
+      <span class="badge b-green">Level 3</span> ≥80% students score ≥${pp}% &nbsp;|&nbsp;
+      <span class="badge b-amber">Level 2</span> 50–79% score ≥${pp}% &nbsp;|&nbsp;
+      <span class="badge b-red">Level 1</span> &lt;50% score ≥${pp}%
+    </div>
+  </div>`;
+
+  // ── SECTION 5: Direct Attainment ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">5. Direct CO Attainment (IA + EA)</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>CO Code</th><th>Statement</th>
+        <th>IA Level</th><th>EA Level</th>
+        <th>IA×${s.iaWt||20}%</th><th>EA×${s.eaWt||80}%</th>
+        <th>Direct Attainment</th>
+      </tr></thead>
+      <tbody>${(s.cos||[]).map(co=>{const a=c.coAtt[co.code]||{};return`<tr>
+        <td><span class="badge b-blue">${m.coprefix||''}.${co.code.replace('CO','')}</span></td>
+        <td style="font-size:12px;color:var(--sub);">${co.stmt||'—'}</td>
+        <td>${a.iaLvl!=null?lvlBadge(Math.round(a.iaLvl)):'<span class="badge b-gray">—</span>'}</td>
+        <td>${a.eaLvl!=null?lvlBadge(Math.round(a.eaLvl)):'<span class="badge b-gray">—</span>'}</td>
+        <td style="font-size:12px;text-align:center;">${(a.iaC||0).toFixed(2)}</td>
+        <td style="font-size:12px;text-align:center;">${(a.eaC||0).toFixed(2)}</td>
+        <td style="font-weight:700;font-size:14px;color:var(--bdeep);text-align:center;">${(a.directFinal||0).toFixed(2)}</td>
+      </tr>`;}).join('')}</tbody>
+    </table></div>
+  </div>`;
+
+  // ── SECTION 6: Indirect Attainment ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">6. Indirect CO Attainment (Survey: ${c.indirect?.surveyName||'Course Exit Survey'})</div>
+    <div class="info-box">Indirect Weight: <strong>${c.indirect?.weight||20}%</strong> of Final CO Attainment</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>CO Code</th><th>Statement</th><th>Indirect Level</th><th>Based On</th><th>Remarks</th></tr></thead>
+      <tbody>${(s.cos||[]).map(co=>{const lv=c.indirect?.levels?.[co.code]||{};return`<tr>
+        <td><span class="badge b-blue">${co.code}</span></td>
+        <td style="font-size:12px;color:var(--sub);">${co.stmt||'—'}</td>
+        <td>${lv.level?lvlBadge(Math.round(lv.level)):'<span class="badge b-gray">—</span>'}</td>
+        <td style="font-size:12px;">${lv.basis||'—'}</td>
+        <td style="font-size:12px;color:var(--sub);">${lv.remark||'—'}</td>
+      </tr>`;}).join('')}</tbody>
+    </table></div>
+  </div>`;
+
+  // ── SECTION 7: Final CO Attainment ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">7. Final CO Attainment (Direct×${Math.round(dirWeight*100)}% + Indirect×${Math.round(indWeight*100)}%)</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>CO Code</th><th>Statement</th>
+        <th>Direct</th><th>Indirect</th>
+        <th>Final Attainment</th><th>Target</th>
+        <th>Status</th><th>% of Target</th><th>Gap</th>
+      </tr></thead>
+      <tbody>${(s.cos||[]).map(co=>{const a=c.coAtt[co.code]||{};return`<tr>
+        <td><span class="badge b-blue">${m.coprefix||''}.${co.code.replace('CO','')}</span></td>
+        <td style="font-size:12px;color:var(--sub);">${co.stmt||'—'}</td>
+        <td style="text-align:center;font-size:13px;">${(a.directFinal||0).toFixed(2)}</td>
+        <td style="text-align:center;">${a.indLvl!=null?lvlBadge(Math.round(a.indLvl)):'<span class="badge b-gray">—</span>'}</td>
+        <td style="text-align:center;font-weight:700;font-size:16px;color:${a.achieved?'var(--green)':'var(--red)'};">${(a.finalLevel||0).toFixed(2)}</td>
+        <td style="text-align:center;"><span class="badge b-amber">${tgt}</span></td>
+        <td style="text-align:center;">${a.achieved?'<span class="badge b-green">✓ Met</span>':'<span class="badge b-red">✗ Not Met</span>'}</td>
+        <td style="text-align:center;font-size:12px;">${a.pct||0}%</td>
+        <td style="text-align:center;font-size:12px;font-weight:600;color:${a.gap>0?'var(--red)':'var(--green)'};">${a.gap||0}</td>
+      </tr>`;}).join('')}</tbody>
+    </table></div>
+  </div>`;
+
+  // ── SECTION 8: PO Attainment ──
+  const activePOs=POS.filter(po=>c.poAtt?.[po]?.scores?.length>0);
+  h+=`<div class="sar-section">
+    <div class="sar-title">8. PO / PSO Attainment</div>
+    <div style="overflow-x:auto;margin-bottom:16px;"><table style="border-collapse:collapse;width:100%;font-size:12px;">
+      <thead><tr>
+        <th style="background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);padding:8px;">CO</th>
+        <th style="background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);padding:8px;">Final Att.</th>
+        ${POS.map(p=>`<th style="background:var(--bpale);color:var(--blue);border:1px solid var(--bborder);padding:8px;text-align:center;">${p}</th>`).join('')}
+      </tr></thead>
+      <tbody>
+      ${(s.cos||[]).map(co=>{
+        const att=c.coAtt[co.code]?.finalLevel||0;
+        return`<tr>
+          <td style="border:1px solid var(--border);padding:7px 10px;"><span class="badge b-blue">${co.code}</span></td>
+          <td style="border:1px solid var(--border);text-align:center;font-weight:700;color:${att>=tgt?'var(--green)':'var(--red)'};">${att.toFixed(2)}</td>
+          ${POS.map(po=>{const mv=getMap(c,co.code,po);const sc2=mv==='-'||!mv?0:(att*parseInt(mv||0))/3;const stl2=mv==='-'||!mv?'color:var(--muted);':sc2>2?'background:#f0fdf4;color:#15803d;font-weight:700;':sc2>1?'background:#fef9c3;color:#a16207;':sc2>0?'background:#fff7ed;color:#c2410c;':'';return`<td style="border:1px solid var(--border);text-align:center;padding:7px;${stl2}">${mv==='-'||!mv?'—':sc2.toFixed(2)}</td>`;}).join('')}
+        </tr>`;
+      }).join('')}
+      <tr style="background:var(--bpale);">
+        <td colspan="2" style="border:1px solid var(--bborder);padding:8px;font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;">PO Average</td>
+        ${POS.map(po=>{const sc3=c.poAtt?.[po];const v=sc3?.avg||0;const col=v>2?'var(--green)':v>1?'var(--amber)':v>0?'var(--red)':'var(--muted)';return`<td style="border:1px solid var(--bborder);text-align:center;font-weight:700;font-size:13px;color:${col};">${v>0?v.toFixed(2):'—'}</td>`;}).join('')}
+      </tr>
+      <tr style="background:var(--bsft);">
+        <td colspan="2" style="border:1px solid var(--bborder);padding:8px;font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;">Attainment %</td>
+        ${POS.map(po=>{const sc3=c.poAtt?.[po];const pct=sc3?.pct||0;const col=pct>=60?'var(--green)':pct>=40?'var(--amber)':pct>0?'var(--red)':'var(--muted)';return`<td style="border:1px solid var(--bborder);text-align:center;font-weight:700;font-size:13px;color:${col};">${pct>0?pct.toFixed(1)+'%':'—'}</td>`;}).join('')}
+      </tr>
+      </tbody>
+    </table></div>
+    ${activePOs.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;">
+      ${activePOs.map(po=>{const sc3=c.poAtt[po];const pct=parseFloat(sc3.pct);const col=pct>=60?'var(--green)':pct>=40?'var(--amber)':'var(--red)';return`<div style="background:var(--bpale);border:1px solid var(--bborder);border-radius:8px;padding:10px 14px;min-width:110px;">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;margin-bottom:3px;">${po}</div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;color:${col};">${pct.toFixed(1)}%</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${col};"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">${lvlBadge(attLevel(pct))}</div>
+      </div>`;}).join('')}
+    </div>`:''}
+  </div>`;
+
+  // ── SECTION 9: CO-PO Gap Analysis ──
+  h+=`<div class="sar-section">
+    <div class="sar-title">9. Gap Analysis — CO Target Achievement &amp; PO Impact</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>CO Code</th><th>Statement</th>
+        <th>Direct</th><th>Indirect</th><th>Final</th>
+        <th>Target</th><th>Met?</th><th>Gap</th>
+        <th>POs Impacted (by Mapping)</th>
+      </tr></thead>
+      <tbody>${(s.cos||[]).map(co=>{
+        const a=c.coAtt[co.code]||{};
+        const mappedPOs=POS.filter(po=>{const v=getMap(c,co.code,po);return v!=='-'&&v&&parseInt(v)>0;});
+        return`<tr>
+          <td><span class="badge b-blue">${m.coprefix||''}.${co.code.replace('CO','')}</span></td>
+          <td style="font-size:12px;color:var(--sub);max-width:150px;">${co.stmt||'—'}</td>
+          <td style="text-align:center;">${(a.directFinal||0).toFixed(2)}</td>
+          <td style="text-align:center;">${a.indLvl!=null?a.indLvl:'—'}</td>
+          <td style="text-align:center;font-weight:700;color:${a.achieved?'var(--green)':'var(--red)'};">${(a.finalLevel||0).toFixed(2)}</td>
+          <td style="text-align:center;"><span class="badge b-amber">${tgt}</span></td>
+          <td style="text-align:center;">${a.achieved?'<span class="badge b-green">✓</span>':'<span class="badge b-red">✗</span>'}</td>
+          <td style="text-align:center;font-weight:600;color:${a.gap>0?'var(--red)':'var(--green)'};">${a.gap||0}</td>
+          <td style="font-size:11px;">${mappedPOs.length?mappedPOs.map(po=>`<span class="badge b-blue" style="margin:1px;">${po}(${getMap(c,co.code,po)})</span>`).join(' '):'<span style="color:var(--muted);">None</span>'}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>
+    ${(s.cos||[]).some(co=>!c.coAtt[co.code]?.achieved)?`<div class="info-box" style="margin-top:10px;border-left:3px solid var(--red);margin-bottom:0;">
+      <strong>⚠ COs Not Met:</strong> ${(s.cos||[]).filter(co=>!c.coAtt[co.code]?.achieved).map(co=>`<span class="badge b-red" style="margin:2px;">${co.code}</span>`).join(' ')} — Action plans required below.
+    </div>`:'<div class="info-box" style="margin-top:10px;border-left:3px solid var(--green);margin-bottom:0;">✅ All COs have met the target attainment level.</div>'}
+  </div>`;
+
+  // ── SECTION 10: Action Plan (only COs that did not meet target) ──
+  const unmetCOs=(s.cos||[]).filter(co=>!c.coAtt[co.code]?.achieved);
+  h+=`<div class="sar-section">
+    <div class="sar-title">10. Action Plan to Bridge Gaps</div>
+    ${unmetCOs.length?`<div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>CO</th><th>IA</th><th>EA</th><th>Final</th><th>Target</th><th>Gap</th><th>Proposed Action to Bridge Gap</th>
+      </tr></thead>
+      <tbody>${unmetCOs.map(co=>{const a=c.coAtt[co.code]||{};return`<tr>
+        <td><span class="badge b-blue">${m.coprefix||''}.${co.code.replace('CO','')}</span></td>
+        <td>${a.iaLvl!=null?a.iaLvl.toFixed(1):'—'}</td>
+        <td>${a.eaLvl!=null?a.eaLvl.toFixed(1):'—'}</td>
+        <td style="font-weight:700;color:var(--red);">${(a.finalLevel||0).toFixed(2)}</td>
+        <td>${tgt}</td>
+        <td style="color:var(--red);">${a.gap||0}</td>
+        <td><input style="width:100%;font-size:12px;border:1px solid var(--border);border-radius:4px;padding:5px 8px;" value="${c.actionPlan?.[co.code]||''}" placeholder="Describe corrective action…" onchange="saveAction('${co.code}',this.value)"/></td>
+      </tr>`;}).join('')}</tbody>
+    </table></div>`:`<div class="info-box" style="margin-bottom:0;border-left:3px solid var(--green);">✅ All Course Outcomes have met the target attainment level — no corrective action required.</div>`}
+  </div>`;
+
+  document.getElementById('course-summary-out').innerHTML=h;
+}
+function saveAction(co,val){const c=getCourse();if(!c)return;if(!c.actionPlan)c.actionPlan={};c.actionPlan[co]=val;save();}
+
+// ════════════════════════════════════════════════════
+// GLOBAL SUMMARY
+// ════════════════════════════════════════════════════
+// Per-course rollup: target, IA level, EA level, CO attainment avg, PO attainment avg%, consolidated%
+function courseRollup(c){
+  const cos=c.setup?.cos||[];const tgt=c.setup?.targetLvl||2.1;
+  const iaLvls=cos.map(co=>c.coAtt[co.code]?.iaLvl).filter(v=>v!=null);
+  const iaAvg=iaLvls.length?iaLvls.reduce((a,b)=>a+b,0)/iaLvls.length:null;
+  const eaAvg=getEALevel(c); // single course-wide EA level
+  const finalLvls=cos.map(co=>c.coAtt[co.code]?.finalLevel).filter(v=>v!=null);
+  const coAvg=finalLvls.length?finalLvls.reduce((a,b)=>a+b,0)/finalLvls.length:0;
+  const pctVals=cos.map(co=>c.coAtt[co.code]?.pct).filter(v=>v!=null);
+  const coPctAvg=pctVals.length?pctVals.reduce((a,b)=>a+b,0)/pctVals.length:0;
+  const poPctVals=POS.map(po=>c.poAtt?.[po]?.pct||0).filter(v=>v>0);
+  const poPctAvg=poPctVals.length?poPctVals.reduce((a,b)=>a+b,0)/poPctVals.length:0;
+  const met=cos.filter(co=>c.coAtt[co.code]?.achieved).length;
+  // Consolidated Attainment % = blended CO-target-achievement % and PO-attainment %
+  const consolidated=poPctVals.length?(coPctAvg*0.5+poPctAvg*0.5):coPctAvg;
+  return{tgt,iaAvg,eaAvg,coAvg,coPctAvg,poPctAvg,consolidated,met,total:cos.length};
+}
+function renderGlobalSummary(){
+  if(!DB.courses)DB.courses={};
+  const cids=Object.keys(DB.courses);
+  if(!cids.length){document.getElementById('global-summary-content').innerHTML='<div class="card" style="text-align:center;padding:48px;color:var(--muted);">No courses yet.</div>';return;}
+  const byDisc={};
+  cids.forEach(id=>{const c=DB.courses[id];calcCO(c);calcPO(c);const disc=c.meta?.disc||'Uncategorized';if(!byDisc[disc])byDisc[disc]=[];byDisc[disc].push({id,c});});
+
+  // ── Institute-wide consolidated card ──
+  const allCourses=cids.map(id=>DB.courses[id]);
+  const allRoll=allCourses.map(courseRollup);
+  const gAvgConsolidated=allRoll.length?allRoll.reduce((a,b)=>a+b.consolidated,0)/allRoll.length:0;
+  const gMet=allRoll.reduce((a,b)=>a+b.met,0),gTotal=allRoll.reduce((a,b)=>a+b.total,0);
+  const gCol=gAvgConsolidated>=70?'var(--green)':gAvgConsolidated>=50?'var(--amber)':'var(--red)';
+  let h=`<div class="card" style="margin-bottom:22px;border-top:3px solid var(--blue);">
+    <div class="card-lbl">Institute-Wide Consolidated Attainment</div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
+      <div><div style="font-family:'Playfair Display',serif;font-size:32px;color:${gCol};">${gAvgConsolidated.toFixed(1)}%</div><div style="font-size:11px;color:var(--muted);">Across ${cids.length} course(s)</div></div>
+      <div style="border-left:1px solid var(--border);padding-left:24px;"><div style="font-size:20px;font-weight:700;color:var(--bdeep);">${gMet}/${gTotal}</div><div style="font-size:11px;color:var(--muted);">Total COs Met</div></div>
+    </div>
+  </div>`;
+
+  Object.entries(byDisc).forEach(([disc,list])=>{
+    h+=`<div class="disc-block" style="margin-bottom:24px;">
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--bdeep);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--bborder);font-weight:600;">${disc}</div>`;
+    h+=`<div class="tbl-wrap" style="margin-bottom:14px;overflow-x:auto;"><table><thead><tr>
+      <th>Course</th><th>Faculty</th><th>Sem / Year</th>
+      <th>Threshold</th><th>IA Level</th><th>EA Level</th>
+      <th>CO Attainment</th><th>PO Attainment</th><th>Consolidated</th>
+      <th>Met COs</th></tr></thead><tbody>`;
+    list.forEach(({id,c})=>{
+      const r=courseRollup(c);
+      const ccol=r.consolidated>=70?'var(--green)':r.consolidated>=50?'var(--amber)':'var(--red)';
+      h+=`<tr>
+        <td><button class="btn btn-ghost btn-xs" onclick="openCourse('${id}')">${c.meta?.code||'?'}</button></td>
+        <td style="font-size:12px;color:var(--sub);">${c.meta?.facName||'—'}</td>
+        <td style="font-size:12px;color:var(--muted);">Sem ${c.meta?.sem||'?'} · ${c.meta?.year||'—'}</td>
+        <td style="text-align:center;"><span class="badge b-amber">${r.tgt}</span></td>
+        <td style="text-align:center;">${r.iaAvg!=null?lvlBadge(Math.round(r.iaAvg)):'<span class="badge b-gray">—</span>'}</td>
+        <td style="text-align:center;">${r.eaAvg!=null?lvlBadge(Math.round(r.eaAvg)):'<span class="badge b-gray">—</span>'}</td>
+        <td style="text-align:center;font-weight:700;color:var(--bdeep);">${r.coAvg.toFixed(2)}</td>
+        <td style="text-align:center;font-weight:700;color:var(--bdeep);">${r.poPctAvg?r.poPctAvg.toFixed(1)+'%':'—'}</td>
+        <td style="text-align:center;"><span style="font-weight:700;color:${ccol};">${r.consolidated.toFixed(1)}%</span></td>
+        <td style="text-align:center;"><span class="badge ${r.met===r.total&&r.total?'b-green':'b-amber'}">${r.met}/${r.total}</span></td>
+      </tr>`;
+    });
+    h+=`</tbody></table></div>`;
+    const poAvgs={};POS.forEach(po=>{const vals=list.map(({c})=>c.poAtt?.[po]?.pct||0).filter(v=>v>0);poAvgs[po]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;});
+    const activePOs=POS.filter(po=>poAvgs[po]>0);
+    if(activePOs.length){
+      h+=`<div class="card" style="margin-bottom:12px;"><div class="card-lbl">PO Attainment — ${disc}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${activePOs.map(po=>{const pct=poAvgs[po];const col=pct>=60?'var(--green)':pct>=40?'var(--amber)':'var(--red)';return`<div style="background:var(--bpale);border:1px solid var(--bborder);border-radius:8px;padding:10px 14px;min-width:110px;">
+          <div style="font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;margin-bottom:3px;">${po}</div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;color:${col};">${pct.toFixed(1)}%</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(pct,100)}%;background:${col};"></div></div>
+        </div>`;}).join('')}
+        </div>
+      </div>`;
+    }
+    h+=`</div>`;
+  });
+  document.getElementById('global-summary-content').innerHTML=h;
+}
+
+// ════════════════════════════════════════════════════
+// IMPORT / EXPORT
+// ════════════════════════════════════════════════════
+function exportJSON(){
+  const b=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='obe_rank_analytics_data.json';a.click();
+  toast('Data exported successfully');
+}
+function showImport(){document.getElementById('import-modal').classList.add('show');}
+function importJSON(){showImport();}
+function readImportFile(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{document.getElementById('import-json').value=e.target.result;};r.readAsText(f);
+}
+function doImport(){
+  try{
+    const raw=document.getElementById('import-json').value.trim();if(!raw){toast('No data to import',true);return;}
+    const data=JSON.parse(raw);
+    if(data.disciplines)DB.disciplines=data.disciplines;
+    if(data.faculty)DB.faculty=data.faculty;
+    if(data.courses)DB.courses=data.courses;
+    // Patch IA for CA3/CA4
+    Object.values(DB.courses||{}).forEach(c=>{
+      if(!c.ia)c.ia={};
+      ['CA1','CA2','CA3','CA4'].forEach(t=>{if(!c.ia[t])c.ia[t]={co:'',max:10,marks:{}};});
+      if(!c.ia.MSE)c.ia.MSE={cols:[],marks:{}};
+    });
+    save();closeModal('import-modal');renderHome();toast('Data imported successfully!');
+  }catch(e){toast('Invalid JSON: '+e.message,true);}
+}
+
+// ════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════
+load().then(()=>{
+  renderHome();
+  const ids=Object.keys(DB.courses||{});
+  if(ids.length){
+    const lastId=ids[ids.length-1];
+    document.getElementById('active-course-id').value=lastId;
+    enableCourseNav();
+  }
+});
+</script>
+</body>
+</html>
